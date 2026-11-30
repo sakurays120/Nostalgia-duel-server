@@ -10,6 +10,7 @@ import {
 	type YGOProMsgBase,
 } from "ygopro-msg-encode";
 
+import { GOAT_ORDER_FORCED_TRIGGERS } from "@shared/room/domain/GoatDuelOptions";
 import { createDuelCoreWrapper } from "@ygopro/ocgcore-worker/duel-core";
 import { YGOProCardSearchRepository } from "@ygopro/card/infrastructure/YGOProCardSearchRepository";
 import type { NostalgiaFormatId } from "@ygopro/room/domain/NostalgiaFormat";
@@ -64,13 +65,13 @@ export class ReplayPlaybackError extends Error {
 interface GoatEngineVersion {
 	id: string;
 	label: string;
-	/** Unix seconds when this build went live; null = oldest known build. */
+	/** Deployment cutoff for legacy replays without an explicit rule bit. */
 	since: number | null;
 	/** Path relative to vendor/goat-core. */
 	wasmFile: string;
 }
 
-const GOAT_ENGINE_VERSIONS: GoatEngineVersion[] = [
+const LEGACY_GOAT_ENGINE_VERSIONS: GoatEngineVersion[] = [
 	{
 		id: "20261111",
 		label: "旧版（2026-11-12 强夺规则修复前）",
@@ -79,24 +80,30 @@ const GOAT_ENGINE_VERSIONS: GoatEngineVersion[] = [
 	},
 	{
 		id: "20261112",
-		label: "当前（2026-11-12 强夺规则修复）",
+		label: "旧版（2026-11-12 强夺规则修复）",
 		since: Date.parse("2026-11-12T23:24:05+08:00") / 1000,
-		wasmFile: "libocgcore.wasm",
+		wasmFile: "versions/libocgcore-20261112.wasm",
 	},
 ];
 
-const DEFAULT_GOAT_ENGINE = GOAT_ENGINE_VERSIONS[GOAT_ENGINE_VERSIONS.length - 1]!;
+const DEFAULT_GOAT_ENGINE: GoatEngineVersion = {
+	id: "20261130",
+	label: "当前（按触发先后排列强制效果）",
+	since: null,
+	wasmFile: "libocgcore.wasm",
+};
+const GOAT_ENGINE_VERSIONS = [...LEGACY_GOAT_ENGINE_VERSIONS, DEFAULT_GOAT_ENGINE];
 
 export function listGoatEngineVersions(): { id: string; label: string }[] {
 	return GOAT_ENGINE_VERSIONS.map(({ id, label }) => ({ id, label }));
 }
 
 /**
- * Picks the engine build that matches the recording: the newest version whose
- * `since` is not later than the duel start time, or the oldest build for
- * replays that predate every registered cutoff.
+ * Uses the replay rule bit for the current build. Older recordings are
+ * matched to the legacy engine by their duel start time.
  */
 function resolveGoatEngineVersion(
+	duelOptions: number,
 	startedAtSec: number | undefined,
 	requestedId?: string,
 ): GoatEngineVersion {
@@ -110,16 +117,17 @@ function resolveGoatEngineVersion(
 		}
 		return version;
 	}
+	if (duelOptions & GOAT_ORDER_FORCED_TRIGGERS) return DEFAULT_GOAT_ENGINE;
 	if (startedAtSec && startedAtSec > 0) {
-		let chosen = GOAT_ENGINE_VERSIONS[0]!;
-		for (const version of GOAT_ENGINE_VERSIONS) {
+		let chosen = LEGACY_GOAT_ENGINE_VERSIONS[0]!;
+		for (const version of LEGACY_GOAT_ENGINE_VERSIONS) {
 			if (version.since === null || version.since <= startedAtSec) {
 				chosen = version;
 			}
 		}
 		return chosen;
 	}
-	return DEFAULT_GOAT_ENGINE;
+	return LEGACY_GOAT_ENGINE_VERSIONS.at(-1)!;
 }
 
 interface FormatCore {
@@ -354,13 +362,11 @@ export async function simulateReplayPlayback(
 		throw new ReplayPlaybackError("Tag replays are not supported", "暂不支持双人（TAG）录像回放。");
 	}
 
-	// The replay header carries the duel start time (unix seconds) written by
-	// DuelRecord.toYrp, which selects the engine build that originally ran the
-	// duel — unless the caller forces a version via the `engine` option.
+	// Legacy replays use the duel start time stored by DuelRecord.toYrp.
 	const startedAtSec =
 		formatId === "goat" && yrp.header.hash > 0 ? yrp.header.hash : undefined;
 	const engine = formatId === "goat"
-		? resolveGoatEngineVersion(startedAtSec, options.engine)
+		? resolveGoatEngineVersion(yrp.opt, startedAtSec, options.engine)
 		: undefined;
 
 	const { wrapper, preloadScriptPaths } = await getFormatCore(formatId, engine);
@@ -384,7 +390,10 @@ export async function simulateReplayPlayback(
 		}
 		loadDeck(duel, yrp.hostDeck, 0);
 		loadDeck(duel, yrp.clientDeck, 1);
-		duel.startDuel(yrp.opt);
+		const duelOptions = engine === DEFAULT_GOAT_ENGINE
+			? yrp.opt | GOAT_ORDER_FORCED_TRIGGERS
+			: yrp.opt;
+		duel.startDuel(duelOptions);
 
 		const { messages, truncated: ranOutOfResponses } = driveDuel(duel, yrp.responses);
 		// A recorded MSG_WIN means the duel reached a normal end; any prompt after

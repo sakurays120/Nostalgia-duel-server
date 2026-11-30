@@ -1,8 +1,8 @@
 diff --git a/common.h b/common.h
-index f04e836..3d8511d 100644
+index f04e836..35bae53 100644
 --- a/common.h
 +++ b/common.h
-@@ -439,13 +439,15 @@ enum LuaParamType : int32_t {
+@@ -439,13 +439,16 @@ enum LuaParamType : int32_t {
  //Options
  #define DUEL_TEST_MODE			0x01
  #define DUEL_ATTACK_FIRST_TURN	0x02
@@ -16,6 +16,7 @@ index f04e836..3d8511d 100644
  #define DUEL_REVEAL_DECK_SEQ	0x100
 +#define DUEL_DESTROY_ZERO_ATK_TIE	0x200
 +#define DUEL_CHANGE_STOLEN_SUMMON_POSITION	0x400
++#define DUEL_ORDER_FORCED_TRIGGERS	0x800
  
  //Activity
  #define ACTIVITY_SUMMON			1
@@ -42,10 +43,26 @@ index 90e6cc2..1282e3c 100644
  	effect* peffect = pduel->new_effect();
  	if(core.reason_effect)
 diff --git a/field.h b/field.h
-index 65b9fa4..dba1564 100644
+index 65b9fa4..5db8796 100644
 --- a/field.h
 +++ b/field.h
-@@ -387,7 +387,7 @@ public:
+@@ -34,6 +34,7 @@ class effect;
+ using effect_vector = std::vector<effect*>;
+ 
+ struct tevent {
++	uint64_t trigger_batch{ 0 };
+ 	card* trigger_card{ nullptr };
+ 	group* event_cards{ nullptr };
+ 	effect* reason_effect{ nullptr };
+@@ -205,6 +206,7 @@ struct processor {
+ 	event_list point_event;
+ 	event_list instant_event;
+ 	event_list queue_event;
++	uint64_t trigger_batch{ 0 };
+ 	event_list delayed_activate_event;
+ 	event_list full_event;
+ 	event_list used_event;
+@@ -387,7 +389,7 @@ public:
  	void move_card(uint8_t playerid, card* pcard, uint8_t location, uint8_t sequence, uint8_t pzone = FALSE);
  	void swap_card(card* pcard1, card* pcard2, uint8_t new_sequence1, uint8_t new_sequence2);
  	void swap_card(card* pcard1, card* pcard2);
@@ -54,7 +71,7 @@ index 65b9fa4..dba1564 100644
  
  	int32_t get_pzone_sequence(uint8_t pseq) const;
  	const card_vector* get_field_vector(uint8_t playerid, uint8_t location) const;
-@@ -594,6 +594,7 @@ public:
+@@ -594,6 +596,7 @@ public:
  	void select_tribute_cards(card* target, uint8_t playerid, uint8_t cancelable, int32_t min, int32_t max, uint8_t toplayer, uint32_t zone);
  
  	// summon
@@ -146,10 +163,91 @@ index 79e3cb5..c356385 100644
  				pcard->unequip();
  			if(trapmonster) {
 diff --git a/processor.cpp b/processor.cpp
-index d27f4d1..faa75bc 100644
+index d27f4d1..f58c897 100644
 --- a/processor.cpp
 +++ b/processor.cpp
-@@ -2767,6 +2767,18 @@ int32_t field::process_battle_command(uint16_t step) {
+@@ -904,6 +904,7 @@ void field::raise_event(card* event_card, uint32_t event_code, effect* reason_ef
+ 	new_event.reason_player = reason_player;
+ 	new_event.event_player = event_player;
+ 	new_event.event_value = event_value;
++	new_event.trigger_batch = core.trigger_batch;
+ 	core.queue_event.push_back(new_event);
+ }
+ void field::raise_event(const card_set& event_cards, uint32_t event_code, effect* reason_effect, uint32_t reason, uint8_t reason_player, uint8_t event_player, uint32_t event_value) {
+@@ -918,6 +919,7 @@ void field::raise_event(const card_set& event_cards, uint32_t event_code, effect
+ 	new_event.reason_player = reason_player;
+ 	new_event.event_player = event_player;
+ 	new_event.event_value = event_value;
++	new_event.trigger_batch = core.trigger_batch;
+ 	core.queue_event.push_back(new_event);
+ }
+ void field::raise_single_event(card* trigger_card, card_set* event_cards, uint32_t event_code, effect * reason_effect, uint32_t reason, uint8_t reason_player, uint8_t event_player, uint32_t event_value) {
+@@ -935,6 +937,7 @@ void field::raise_single_event(card* trigger_card, card_set* event_cards, uint32
+ 	new_event.reason_player = reason_player;
+ 	new_event.event_player = event_player;
+ 	new_event.event_value = event_value;
++	new_event.trigger_batch = core.trigger_batch;
+ 	core.single_event.push_back(new_event);
+ }
+ int32_t field::check_event(uint32_t code, tevent * pe) {
+@@ -1311,7 +1314,9 @@ int32_t field::process_point_event(int16_t step, int32_t skip_trigger, int32_t s
+ 		return FALSE;
+ 	}
+ 	case 2: {
+-		//forced trigger
++		// Forced triggers from earlier actions precede simultaneous-effect ordering.
++		const bool order_triggers = (core.duel_options & DUEL_ORDER_FORCED_TRIGGERS) != 0;
++		auto priority = std::make_pair(UINT64_MAX, true);
+ 		core.select_chains.clear();
+ 		for (auto clit = core.new_fchain_s.begin(); clit != core.new_fchain_s.end(); ) {
+ 			effect* peffect = clit->triggering_effect;
+@@ -1325,7 +1330,13 @@ int32_t field::process_point_event(int16_t step, int32_t skip_trigger, int32_t s
+ 			uint8_t tp = clit->triggering_player;
+ 			if(check_trigger_effect(*clit) && peffect->is_chainable(tp)
+ 				&& peffect->is_activateable(tp, clit->evt, !peffect->is_flag(EFFECT_FLAG_ACTIVATE_CONDITION))) {
+-				if(tp == core.current_player) {
++				const auto candidate = std::make_pair(
++					order_triggers ? clit->evt.trigger_batch : uint64_t{0}, tp != infos.turn_player);
++				if(candidate < priority) {
++					priority = candidate;
++					core.select_chains.clear();
++				}
++				if(candidate == priority) {
+ 					clit->flag |= CHAIN_FORCED;
+ 					core.select_chains.push_back(*clit);
+ 				}
+@@ -1341,18 +1352,13 @@ int32_t field::process_point_event(int16_t step, int32_t skip_trigger, int32_t s
+ 		} else if(core.select_chains.size() == 1) {
+ 			returns.ivalue[0] = 0;
+ 		} else {
+-			add_process(PROCESSOR_SELECT_CHAIN, 0, 0, 0, core.current_player, 0x7f);
++			add_process(PROCESSOR_SELECT_CHAIN, 0, 0, 0, core.select_chains.front().triggering_player, 0x7f);
+ 		}
+ 		return FALSE;
+ 	}
+ 	case 3: {
+ 		if(returns.ivalue[0] == -1) {
+-			if(core.new_fchain_s.size()) {
+-				core.current_player = 1 - infos.turn_player;
+-				core.units.begin()->step = 1;
+-			} else {
+-				core.current_player = infos.turn_player;
+-			}
++			core.current_player = infos.turn_player;
+ 			return FALSE;
+ 		}
+ 		chain newchain = core.select_chains[returns.ivalue[0]];
+@@ -1821,6 +1827,9 @@ int32_t field::process_quick_effect(int16_t step, int32_t skip_freechain, uint8_
+ 	return TRUE;
+ }
+ int32_t field::process_instant_event() {
++	// A rule action queues both single-card and field events before this flush.
++	// They share a timing batch regardless of the order used to dispatch them.
++	++core.trigger_batch;
+ 	if (core.queue_event.size() == 0)
+ 		return TRUE;
+ 	chain newchain;
+@@ -2767,6 +2776,18 @@ int32_t field::process_battle_command(uint16_t step) {
  			core.units.begin()->step = 18;
  			return FALSE;
  		}
@@ -168,7 +266,7 @@ index d27f4d1..faa75bc 100644
  		card_vector cv;
  		get_attack_target(core.attacker, &cv, core.chain_attack);
  		if(!cv.size() && !core.attacker->direct_attackable) {
-@@ -3406,7 +3418,8 @@ void field::calculate_battle_damage(effect** pdamchange, card** preason_card, ui
+@@ -3406,7 +3427,8 @@ void field::calculate_battle_damage(effect** pdamchange, card** preason_card, ui
  				reason_card = core.attack_target;
  				bd[0] = TRUE;
  			} else {

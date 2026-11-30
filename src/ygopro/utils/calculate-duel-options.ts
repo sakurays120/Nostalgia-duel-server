@@ -1,5 +1,6 @@
 import { HostInfo } from "ygopro-msg-encode";
 import { OcgcoreDuelOptionFlag } from "koishipro-core.js";
+import { GOAT_ORDER_FORCED_TRIGGERS } from "../../shared/room/domain/GoatDuelOptions";
 import type { NostalgiaFormatId } from "../room/domain/NostalgiaFormat";
 
 // Keep these bits in sync with common.h in vendor/goat-core/rulings.patch.
@@ -26,7 +27,11 @@ export function calculateDuelOptions(hostinfo: HostInfo, formatId?: NostalgiaFor
 	}
 
 	if (formatId === "goat") {
-		opt |= OLD_ATTACK_REPLAY | DESTROY_ZERO_ATK_TIE | CHANGE_STOLEN_SUMMON_POSITION;
+		opt |=
+			OLD_ATTACK_REPLAY |
+			DESTROY_ZERO_ATK_TIE |
+			CHANGE_STOLEN_SUMMON_POSITION |
+			GOAT_ORDER_FORCED_TRIGGERS;
 	}
 
 	return opt;
