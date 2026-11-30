@@ -16,6 +16,9 @@ const MIND_CONTROL = 37520316;
 const OPPONENT_MONSTER = 41392891;
 const OWN_MONSTER = 27125110;
 const OJAMA_TRIO = 29843091;
+const SCAPEGOAT = 73915051;
+const SHEEP_TOKEN = 73915052;
+const MAGICIAN_OF_FAITH = 31560081;
 
 describe("manual position changes after taking a newly summoned monster", () => {
 	it.each([
@@ -77,15 +80,60 @@ describe("manual position changes after taking a newly summoned monster", () => 
 		}
 	});
 
+	it("changes a Sheep Token to attack after taking it with Snatch Steal", async () => {
+		const driver = await HistoricalRulingsDriver.create("goat");
+		const duel = driver.createDuel();
+		try {
+			duel.place(0, { hand: [SNATCH_STEAL] });
+			duel.place(1, { szone: [{ code: SCAPEGOAT }] });
+			let summoned = false;
+			let changed = false;
+			duel.selectChainIndex = (msg) => {
+				const index = msg.chains.findIndex((card) => card.code === SCAPEGOAT);
+				if (index < 0 || summoned) return null;
+				summoned = true;
+				return index;
+			};
+			duel.idleAction = (msg) => {
+				const snatch = msg.activatableCards.find((card) => card.code === SNATCH_STEAL);
+				if (snatch) return msg.prepareResponse(IdleCmdType.ACTIVATE, snatch);
+				const token = msg.reposableCards.find((card) => card.code === SHEEP_TOKEN);
+				if (token && !changed) {
+					changed = true;
+					return msg.prepareResponse(IdleCmdType.REPOS, token);
+				}
+				return msg.prepareResponse(IdleCmdType.TO_EP);
+			};
+			duel.start(1, "goat");
+			const messages = duel.runUntil(
+				(msg) => msg instanceof YGOProMsgNewPhase && msg.phase === C.PHASE_END,
+			);
+			expect(summoned).toBe(true);
+			expect(changed).toBe(true);
+			expect(duel.queryFieldCount(0, C.LOCATION_MZONE)).toBe(1);
+			expect(duel.queryFieldCount(1, C.LOCATION_MZONE)).toBe(3);
+			expect(messages.filter((msg) => msg instanceof YGOProMsgPosChange)).toContainEqual(
+				expect.objectContaining({
+					code: SHEEP_TOKEN,
+					card: expect.objectContaining({ controller: 0 }),
+					currentPosition: C.POS_FACEUP_ATTACK,
+				}),
+			);
+		} finally {
+			duel.endDuel();
+			driver.finalize();
+		}
+	});
+
 	it.each([
 		["goat", true],
 		[undefined, false],
 	] as const)("handles face-down Special Summons with format %s", async (format, canFlip) => {
-		const driver = await HistoricalRulingsDriver.create("1103", "goat");
+		const driver = await HistoricalRulingsDriver.create(format ?? "1103", "goat");
 		const duel = driver.createDuel();
 		try {
 			duel.place(0, { hand: [SHALLOW_GRAVE, MIND_CONTROL], grave: [OWN_MONSTER] });
-			duel.place(1, { grave: [OPPONENT_MONSTER] });
+			duel.place(1, { grave: [MAGICIAN_OF_FAITH] });
 			let flipped = false;
 			duel.idleAction = (msg) => {
 				const spell = msg.activatableCards.find(
@@ -93,7 +141,7 @@ describe("manual position changes after taking a newly summoned monster", () => 
 				);
 				if (spell) return msg.prepareResponse(IdleCmdType.ACTIVATE, spell);
 				expect(msg.reposableCards.some((card) => card.code === OWN_MONSTER)).toBe(false);
-				const monster = msg.reposableCards.find((card) => card.code === OPPONENT_MONSTER);
+				const monster = msg.reposableCards.find((card) => card.code === MAGICIAN_OF_FAITH);
 				if (monster && !flipped) {
 					flipped = true;
 					return msg.prepareResponse(IdleCmdType.REPOS, monster);
@@ -116,7 +164,7 @@ describe("manual position changes after taking a newly summoned monster", () => 
 	});
 
 	it("keeps the summon lock for monsters placed directly on the turn player's field", async () => {
-		const driver = await HistoricalRulingsDriver.create("1103", "goat");
+		const driver = await HistoricalRulingsDriver.create("goat");
 		const duel = driver.createDuel();
 		try {
 			duel.place(0, {});
