@@ -201,12 +201,18 @@ describe("LeaderboardPage client-side scripts and behavior specification", () =>
 
 		it("links to the card search page exactly once for goat", () => {
 			expect(htmlGoat.split("/leaderboards/goat/cards").length - 1).toBe(1);
-			expect(htmlGoat.match(/查卡器/g)?.length ?? 0).toBe(1);
+			expect(htmlGoat.match(/>查卡器</g)?.length ?? 0).toBe(1);
 		});
 
 		it("is hidden for other formats", () => {
 			expect(html1103).not.toContain("/leaderboards/1103/cards");
 			expect(html1109).not.toContain("查卡器");
+		});
+
+		it("uses the gold accent colour", () => {
+			expect(htmlGoat).toContain('class="tab-btn gold-link"');
+			expect(htmlGoat).toContain(".tab-btn.gold-link,");
+			expect(htmlGoat).toContain("color: var(--gold-soft);");
 		});
 	});
 });
