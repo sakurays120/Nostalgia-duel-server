@@ -144,6 +144,21 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain("if (total <= 0) return;");
 	});
 
+	it("opens the zone list for the owner recorded on the slot", () => {
+		// data-owner already holds the logical player index per board half,
+		// flipping it again would show the opposite player's pile.
+		expect(html).toContain('var player = Number(zoneEl.getAttribute("data-owner"));');
+		expect(html).not.toContain("viewFlipped ? owner : 1 - owner");
+	});
+
+	it("lays defense-position monsters sideways", () => {
+		expect(html).toContain("function isDefense(pos) { return pos === 4 || pos === 8 || pos === 10 || pos === 12; }");
+		expect(html).toContain("rotate: isDefense(mon[i].position)");
+		expect(html).toContain("opts.rotate ? \" rb-rot\" : \"\"");
+		expect(html).toContain(".rb-card.rb-rot {");
+		expect(html).toContain("rotate(-90deg)");
+	});
+
 	it("pauses playback while a popup is open and resumes after closing", () => {
 		expect(html).toContain("var resumeAfterPopup = false;");
 		expect(html).toContain("resumeAfterPopup = playing;");

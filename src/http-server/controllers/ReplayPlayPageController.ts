@@ -271,6 +271,8 @@ body { background: #090c12; color: #d8dee9; font-family: "Microsoft YaHei", "Pin
 .rb-slot.rb-has::after { display: none; }
 .rb-count { position: absolute; top: 2px; right: 3px; z-index: 3; font-size: calc(var(--cw) * 0.14); font-weight: 700; color: #ffe2a0; text-shadow: 0 1px 3px #000; pointer-events: none; }
 .rb-card { position: relative; width: 100%; aspect-ratio: 59 / 83; border-radius: 3px; overflow: hidden; background: var(--type-bg, #1a2438); border: 1px solid rgba(0,0,0,.55); box-shadow: 0 2px 6px rgba(0,0,0,.55); cursor: pointer; }
+/* 防守表示：卡牌整体左转 90°，旋转后刚好铺满竖向牌位 */
+.rb-card.rb-rot { position: absolute; top: 50%; left: 50%; width: calc(var(--cw) * 83 / 59 - 2px); height: calc(var(--cw) - 2px); transform: translate(-50%, -50%) rotate(-90deg); transform-origin: center center; }
 .rb-card:hover { box-shadow: 0 0 0 2px #d8b45c, 0 4px 12px rgba(0,0,0,.6); }
 .rb-card.ct-normal { --type-bg: #c9a227; --type-name: #ffd94a; }
 .rb-card.ct-effect { --type-bg: #c9752c; --type-name: #ffb066; }
@@ -448,6 +450,8 @@ function freshState() {
 function cname(code) { if (!code) return "?"; return cardNames[String(code)] || ("#" + code); }
 function padCode8(code) { var s = String(code || ""); return /^\\d{1,8}$/.test(s) ? s.padStart(8, "0") : s; }
 function isFacedown(pos) { return pos === 2 || pos === 8 || pos === 10; }
+// Defense position (face-up 4, face-down 8/10): the card lies sideways.
+function isDefense(pos) { return pos === 4 || pos === 8 || pos === 10 || pos === 12; }
 function posText(pos) { if (pos === 1) return "表侧攻击"; if (pos === 4) return "表侧守备"; if (pos === 2) return "里侧攻击"; if (pos === 8) return "里侧守备"; return ""; }
 
 function zoneArray(player, location) {
@@ -866,8 +870,9 @@ document.addEventListener("keydown", function (e) {
 document.getElementById("stage").addEventListener("click", function (e) {
   var zoneEl = e.target.closest ? e.target.closest("[data-zone][data-owner]") : null;
   if (zoneEl) {
-    var owner = Number(zoneEl.getAttribute("data-owner"));
-    var player = viewFlipped ? owner : 1 - owner;
+    // data-owner is already the logical player index (0 = self, 1 = opponent),
+    // bound per board half at render time, so it must not be flipped again.
+    var player = Number(zoneEl.getAttribute("data-owner"));
     var zone = zoneEl.getAttribute("data-zone");
     if (zone === "gy") zone = "grave";
     if (zone === "banish") zone = "removed";
@@ -970,7 +975,8 @@ function rbCardHtml(card, owner, zone, opts) {
   var inner = down
     ? '<div class="rb-back"><span class="rb-cardname">' + name + '</span></div>'
     : '<div class="rb-front"><img class="rb-img" data-card-code="' + code + '" data-card-kind="card" src="' + escapeAttr(localCardUrl(code)) + '" alt="" onerror="rbImgError(this)"><span class="rb-cardname">' + name + '</span></div>';
-  return '<div class="rb-card' + (down ? " rb-down" : "") + '" data-card-code="' + code + '" data-card-kind="card" data-owner="' + owner + '" data-zone="' + zone + '">' + inner + '</div>';
+  return '<div class="rb-card' + (down ? " rb-down" : "") + (opts.rotate ? " rb-rot" : "") +
+    '" data-card-code="' + code + '" data-card-kind="card" data-owner="' + owner + '" data-zone="' + zone + '">' + inner + '</div>';
 }
 function localCardUrl(code) { return "/cards/card_img_full/goat/" + padCode8(code) + ".webp"; }
 function rbSlot(side, zone, seq) {
@@ -1014,7 +1020,10 @@ function renderHalf(side, player) {
   var mon = p.mzone || [];
   var st = p.szone || [];
   for (var i = 0; i < 5; i++) {
-    if (mon[i]) rbPlace(side, player, "m", i, mon[i], { facedown: isFacedown(mon[i].position) });
+    if (mon[i]) rbPlace(side, player, "m", i, mon[i], {
+      facedown: isFacedown(mon[i].position),
+      rotate: isDefense(mon[i].position),
+    });
     if (st[i]) rbPlace(side, player, "st", i, st[i], { facedown: isFacedown(st[i].position) });
   }
   if (p.field) rbPlace(side, player, "field", 0, p.field, { facedown: isFacedown(p.field.position) });
