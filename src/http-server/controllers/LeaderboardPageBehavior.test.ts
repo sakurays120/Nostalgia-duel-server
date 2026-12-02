@@ -195,4 +195,18 @@ describe("LeaderboardPage client-side scripts and behavior specification", () =>
 			expect(html1103).not.toContain("entry.user_id");
 		});
 	});
+
+	describe("查卡器入口", () => {
+		const htmlGoat = renderLeaderboardPage("goat");
+
+		it("links to the card search page exactly once for goat", () => {
+			expect(htmlGoat.split("/leaderboards/goat/cards").length - 1).toBe(1);
+			expect(htmlGoat.match(/查卡器/g)?.length ?? 0).toBe(1);
+		});
+
+		it("is hidden for other formats", () => {
+			expect(html1103).not.toContain("/leaderboards/1103/cards");
+			expect(html1109).not.toContain("查卡器");
+		});
+	});
 });
