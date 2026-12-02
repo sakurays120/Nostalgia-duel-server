@@ -33,8 +33,18 @@ const ALIAS_TO_SRC_DIR: Record<string, string> = {
 /**
  * Couplings explicitly allowed until the phase that removes them lands.
  * Format: "<file> -> <imported module>", both relative to the repo root.
+ *
+ * SimulateReplayPlayback re-simulates recorded duels and therefore needs the
+ * card search repository, duel core, format definition and resource loader.
+ * These are allowed until replay simulation moves into the ygopro layer.
  */
-const KNOWN_COUPLINGS: readonly string[] = [];
+const KNOWN_COUPLINGS: readonly string[] = [
+	"src/shared/stats/replay-playback/application/SimulateReplayPlayback.ts -> src/ygopro/card/infrastructure/YGOProCardSearchRepository",
+	"src/shared/stats/replay-playback/application/SimulateReplayPlayback.ts -> src/ygopro/ocgcore-worker/duel-core",
+	"src/shared/stats/replay-playback/application/SimulateReplayPlayback.ts -> src/ygopro/room/domain/NostalgiaFormat",
+	"src/shared/stats/replay-playback/application/SimulateReplayPlayback.ts -> src/ygopro/ygopro/ResourcePoolResolver",
+	"src/shared/stats/replay-playback/application/SimulateReplayPlayback.ts -> src/ygopro/ygopro/YGOProResourceLoader",
+];
 
 const isProductionFile = (absolutePath: string): boolean =>
 	absolutePath.endsWith(".ts") && !absolutePath.endsWith(".test.ts");
