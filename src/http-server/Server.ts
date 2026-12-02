@@ -1,3 +1,4 @@
+import path from "node:path";
 import express, { Express } from "express";
 import { config } from "src/config";
 
@@ -33,6 +34,13 @@ export class Server {
 				next();
 			}
 		});
+		// Web duel client: /duel/ serves the self-contained page and its assets.
+		this.app.use("/duel", express.static(path.join(process.cwd(), "web", "duel")));
+		// Card artwork used by the duel page (served from the local card pool).
+		this.app.use(
+			"/cards/card_img_full/goat",
+			express.static(path.join(process.cwd(), "cards", "card_img_full", "goat")),
+		);
 		loadRoutes(this.app, this.logger, tickets);
 	}
 

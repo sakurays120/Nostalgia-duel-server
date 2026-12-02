@@ -1,0 +1,5 @@
+/**
+ * @license
+ * Copyright Filip Seman
+ * SPDX-License-Identifier: MIT
+ */

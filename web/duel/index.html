@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GOAT 对战中心</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">GOAT <span>对战中心</span></div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="bot">人机对战</button>
+    <button class="tab" data-tab="online">联机对战</button>
+  </nav>
+  <div class="topnote">GOAT Format · 2005 规则</div>
+</header>
+
+<main>
+  <!-- 人机对战 -->
+  <section class="page active" id="page-bot">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>一个人也能练 GOAT</h1>
+        <p>基于 <a href="https://github.com/circlenline/goat-format-simulator" target="_blank" rel="noopener">goat-format-simulator</a> 的单文件模拟器：内置 ocgcore WebAssembly、2005 年裁定、1685 张卡与 20 副卡组，四档 AI 对手。无需账号，无需服务器。</p>
+        <div class="hero-actions">
+          <a class="btn primary big" href="bot.html">进入人机对战 →</a>
+          <a class="btn ghost big" href="deckbuilder.html">卡组构建器 →</a>
+        </div>
+        <p class="hint">点击后进入模拟器；用浏览器「返回」即可回到对战中心。</p>
+      </div>
+      <div class="hero-card">
+        <div class="hc-row"><span class="hc-k">规则引擎</span><span class="hc-v">ocgcore WASM · MODE_GOAT</span></div>
+        <div class="hc-row"><span class="hc-k">卡池</span><span class="hc-v">1685 张官方 GOAT 卡</span></div>
+        <div class="hc-row"><span class="hc-k">AI</span><span class="hc-v">新手 / 普通 / 困难 / 专家</span></div>
+        <div class="hc-row"><span class="hc-k">网络</span><span class="hc-v">仅卡图需要联网</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 联机对战 -->
+  <section class="page" id="page-online">
+    <div class="login-wrap" id="login-wrap">
+      <div class="panel login">
+        <h2>登录并进入房间</h2>
+        <p class="sub">用户名使用 <code>用户名$密码</code> 格式（例如 <code>zhangh$1234</code>）；房间密码形如 <code>goat#1234</code>。</p>
+        <label>用户名<input id="in-user" value="zhangh" autocomplete="username" spellcheck="false"></label>
+        <label>密码 / PIN<input id="in-pin" type="password" placeholder="4-6 位，拼接在用户名 $ 之后" autocomplete="current-password" spellcheck="false"></label>
+        <label>房间密码<input id="in-room" placeholder="goat#1234" autocomplete="off" spellcheck="false"></label>
+        <label>服务器 WebSocket 地址<input id="in-ws" spellcheck="false"></label>
+        <div class="row">
+          <button class="btn primary" id="btn-connect">连接并进入房间</button>
+          <span class="status" id="conn-status">未连接</span>
+        </div>
+        <div class="login-foot">默认地址取当前页面的主机名，端口 4002（服务端 YGOPRO_WEBSOCKET_PORT）。<br><strong>规则裁决由后端 ocgcore 完成</strong>：本页只负责显示消息并发送你的操作，不在浏览器内判定裁定。</div>
+      </div>
+    </div>
+
+    <div class="online-layout hidden" id="online-layout">
+      <aside class="panel side">
+        <div class="side-head">
+          <strong id="room-label">房间</strong>
+          <button class="btn tiny danger" id="btn-disconnect">断开</button>
+        </div>
+        <div class="arch-badge">规则裁决：服务端 ocgcore</div>
+        <div class="seat-list" id="seats"><div class="muted">等待玩家…</div></div>
+        <div class="divider"></div>
+        <h3>我的卡组</h3>
+        <select id="deck-select"></select>
+        <div class="deck-preview" id="deck-preview"></div>
+        <details>
+          <summary>粘贴自定义 YDK / 卡号</summary>
+          <textarea id="deck-custom" rows="5" placeholder="每行一个卡号，或用 YDK 文本（#main / #extra / #side）"></textarea>
+        </details>
+        <div class="btn-row">
+          <button class="btn" id="btn-submit-deck">提交卡组</button>
+          <button class="btn" id="btn-ready">准备</button>
+          <button class="btn primary" id="btn-start">开始对局</button>
+        </div>
+        <div class="divider"></div>
+        <h3>聊天</h3>
+        <div class="chat-log" id="chat-log"></div>
+        <div class="chat-input"><input id="chat-text" placeholder="发消息…"><button class="btn tiny" id="btn-chat">发送</button></div>
+        <button class="btn danger wide" id="btn-surrender">投降</button>
+      </aside>
+
+      <section class="panel board">
+        <div class="board-head">
+          <div class="player-hud" id="hud-1"><span class="hud-name">对手</span><span class="hud-lp">8000</span></div>
+          <div class="phase-info"><span id="turn-label">—</span><span id="phase-label">—</span></div>
+          <div class="player-hud mine" id="hud-0"><span class="hud-name">我</span><span class="hud-lp">8000</span></div>
+        </div>
+
+        <div class="field">
+          <div class="zone-line"><span class="zone-title">对手魔陷</span><div class="slots" id="szone-1"></div></div>
+          <div class="zone-line"><span class="zone-title">对手怪兽</span><div class="slots" id="mzone-1"></div></div>
+          <div class="field-row"><span>场地卡</span><div class="slots" id="fzone"></div></div>
+          <div class="zone-line"><span class="zone-title">我的怪兽</span><div class="slots" id="mzone-0"></div></div>
+          <div class="zone-line"><span class="zone-title">我的魔陷</span><div class="slots" id="szone-0"></div></div>
+        </div>
+
+        <div class="my-hand-wrap"><span class="zone-title">手牌</span><div class="hand" id="hand-0"></div></div>
+
+        <div class="prompt-area">
+          <div class="prompt-title" id="prompt-title">等待对局开始…</div>
+          <div class="prompt-options" id="prompt-options"></div>
+        </div>
+
+        <div class="log-wrap">
+          <div class="log-head"><span>对局日志</span><button class="btn tiny" id="btn-clear-log">清空</button></div>
+          <div class="duel-log" id="duel-log"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="protocol.bundle.js"></script>
+<script src="decks.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

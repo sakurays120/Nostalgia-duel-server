@@ -56,66 +56,82 @@ body { background: #090c12; color: #d8dee9; font-family: "Microsoft YaHei", "Pin
 .logitem .idx { color: #5a6578; margin-right: 5px; }
 .log-empty { padding: 10px; color: #5a6578; text-align: center; }
 
-/* ---------- 右侧决斗场地 ---------- */
-.board { flex: 1; min-width: 0; position: relative; overflow: auto; background: radial-gradient(ellipse at 50% 35%, #1b2540 0%, #131a2b 45%, #0b1019 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 18px; gap: 0; }
-.board.zoomed .card, .board.zoomed .slot, .board.zoomed .pile { transform: scale(1.18); }
-.half { width: 100%; max-width: 760px; }
-.edge-row { display: grid; grid-template-columns: 95px 1fr 95px; align-items: end; gap: 8px; margin: 5px 0; }
-.edge-row.empty-edge { grid-template-columns: 95px 1fr 95px; }
-.hand-row { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; min-height: 112px; align-items: flex-end; }
-.pile { position: relative; width: 95px; height: 110px; justify-self: center; }
-.card-back { width: 100%; height: 100%; border-radius: 5px; border: 1px solid #6b3b2a; background: repeating-linear-gradient(45deg, #5a1e14, #5a1e14 5px, #7a2a1c 5px, #7a2a1c 10px); box-shadow: inset 0 0 0 3px #41150e, inset 0 0 0 4px #8a4a34; }
-.pile-badge { position: absolute; top: -7px; left: -7px; min-width: 22px; height: 22px; padding: 0 4px; background: #0d1626; border: 1px solid #4a6fa5; border-radius: 4px; color: #cfe0f7; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-.zone-row { display: grid; grid-template-columns: 34px repeat(5, 95px) 34px; gap: 6px; align-items: center; justify-content: center; margin: 4px 0; }
-.zone-row.spell { margin-bottom: 6px; }
-.zone-badge { height: 110px; border: 1px solid #2a3444; background: #0e1420; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #8a97ad; font-size: 12px; font-weight: 700; }
-/* 区域文字标签（卡组/额外区/墓地/除外区） */
-.zone-label { color: #e5484d; font-size: 11px; font-weight: 600; white-space: nowrap; pointer-events: none; }
-.zone-label.side { position: absolute; top: 50%; transform: translateY(-50%); }
-.zone-label.left { left: -4px; transform: translate(-100%, -50%); }
-.zone-label.right { right: -4px; transform: translate(100%, -50%); }
-.pile .zone-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; line-height: 1.3; }
-.slot { position: relative; width: 95px; height: 110px; border: 1px solid #232d3d; background: rgba(18,26,40,.75); border-radius: 4px; display: flex; align-items: center; justify-content: center; }
-/* 中场两个场地卡位 */
-.field-row { display: flex; gap: 10px; justify-content: center; align-items: center; margin: 2px 0; }
-.field-slot { position: relative; width: 60px; height: 84px; border: 1px solid #3a4a60; border-radius: 4px; background: rgba(18,26,40,.75); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.field-slot .card { width: 100%; height: 100%; }
-.field-slot .field-name { color: #e5484d; font-size: 11px; font-weight: 600; text-align: center; line-height: 1.3; }
-.field-slot:hover { border-color: #d14b88; }
-.slot .num { position: absolute; top: 2px; left: 4px; color: #5f6c82; font-size: 10px; z-index: 2; text-shadow: 0 1px 2px #000; }
-.mono .slot .num { left: auto; right: 4px; }
-.hand-row .card { width: 95px; height: 110px; flex-shrink: 0; }
-.card { position: relative; width: 95px; height: 110px; border-radius: 5px; overflow: hidden; border: 1px solid #3a4a60; background: #141b29; display: flex; flex-direction: column; align-items: center; }
-.card .card-img { width: 90px; height: 90px; object-fit: cover; display: block; flex-shrink: 0; margin-top: 1px; border-radius: 3px; }
-.card .card-name-fallback { display: none; position: absolute; top: 1px; left: 50%; transform: translateX(-50%); width: 90px; height: 90px; align-items: center; justify-content: center; text-align: center; padding: 3px; font-size: 10px; line-height: 1.2; color: #eef2f8; word-break: break-all; background: #1c2638; border-radius: 3px; }
-.card .card-name-label { width: 100%; height: 18px; min-height: 18px; display: flex; align-items: center; justify-content: center; padding: 0 3px; font-size: 10px; line-height: 1; color: #e6ecf5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(8,12,20,.55); }
-.card.facedown .card-back { width: 90px; height: 90px; margin-top: 1px; flex-shrink: 0; }
-.card.facedown .face-name { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; box-sizing: border-box; color: #cfd8e6; font-size: 12px; font-weight: 600; line-height: 1.3; background: rgba(14,20,32,.9); border: 1px dashed #3a4a63; border-radius: 4px; overflow: hidden; }
-.card.facedown .face-name::before { content: "盖 "; margin-right: 2px; color: #7fa4d9; }
-.card.facedown.translucent { opacity: .5; }
-.card.atk-pos { border-color: #5fa85f; }
-.card.def-pos { border-color: #5f7fb0; }
-.card .stat { position: absolute; bottom: 18px; left: 1px; right: 1px; background: rgba(6,12,22,.88); color: #d8ffe0; font-size: 10px; font-weight: 700; text-align: center; z-index: 3; }
-.card.hl { box-shadow: 0 0 0 2px #d14b88, 0 0 12px rgba(209,75,136,.7); }
-/* 卡牌类型配色：通常怪兽 / 效果怪兽 / 仪式怪兽 / 融合怪兽 / 魔法 / 陷阱 */
-.card.ct-normal  { background: #2a2415; border-color: #a98b3f; }
-.card.ct-normal  .card-name-label { background: rgba(120,96,36,.55); }
-.card.ct-effect  { background: #301a10; border-color: #cf6a2c; }
-.card.ct-effect  .card-name-label { background: rgba(150,70,28,.6); }
-.card.ct-ritual  { background: #161f36; border-color: #6f8ee0; }
-.card.ct-ritual  .card-name-label { background: rgba(70,100,190,.6); }
-.card.ct-fusion  { background: #281836; border-color: #a878d8; }
-.card.ct-fusion  .card-name-label { background: rgba(140,86,190,.6); }
-.card.ct-spell   { background: #12291b; border-color: #3fa562; }
-.card.ct-spell   .card-name-label { background: rgba(46,140,80,.6); }
-.card.ct-trap    { background: #301527; border-color: #cf5a9e; }
-.card.ct-trap    .card-name-label { background: rgba(170,64,132,.6); }
-.field-divider { height: 1px; background: linear-gradient(90deg, transparent, #2a3444, transparent); margin: 8px 0; }
-.win-banner { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(12,18,30,.94); border: 2px solid #d14b88; border-radius: 8px; padding: 18px 32px; font-size: 20px; font-weight: 700; color: #ffd0e4; display: none; z-index: 10; text-align: center; }
-.loading, .errbox { color: #8b93a7; font-size: 14px; text-align: center; }
-.errbox { color: #ff7b72; }
-select { font-family: inherit; }
 
+/* ---------- 3D 牌桌 ---------- */
+:root{--cw:112px;--ch:163px;--colw:168px;--gap:8px;--tilt:11deg;--gold:#d8b45c;--blue:#4ea8ff;--edge:rgba(120,160,220,.22);--ease:cubic-bezier(.22,.9,.28,1)}
+html,body{height:100svh;height:100dvh}
+#stage{flex:1;position:relative;perspective:2400px;perspective-origin:50% 40%;display:flex;align-items:flex-start;justify-content:center;min-width:0;padding-top:10px;overflow:hidden;background:radial-gradient(1200px 800px at 50% 40%,#16203a 0%,#0b1020 60%,#05070d 100%)}
+#plane{position:relative;transform:rotateX(var(--tilt));transform-style:preserve-3d}
+#grid{display:grid;grid-template-columns:repeat(9,var(--colw));justify-items:center;gap:var(--gap);padding:18px;border-radius:2px;background:linear-gradient(180deg,rgba(20,32,56,.5),rgba(8,12,24,.72));border:1px solid var(--edge);box-shadow:0 50px 110px rgba(0,0,0,.75),inset 0 0 80px rgba(40,80,140,.16)}
+#grid .divider{grid-column:1/-1;height:2px;margin:7px 0;background:linear-gradient(90deg,transparent,rgba(216,180,92,.55),rgba(78,168,255,.5),rgba(216,180,92,.55),transparent)}
+.slot{width:var(--cw);height:var(--ch);border:1px solid rgba(120,160,220,.3);border-radius:3px;background:linear-gradient(160deg,rgba(60,95,150,.14),rgba(10,18,34,.5));position:relative;transition:.2s var(--ease)}
+.slot.empty-label::after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;font-size:10px;letter-spacing:.14em;color:rgba(160,190,230,.32);text-align:center;padding:6px;line-height:1.5}
+.slot.st{background:linear-gradient(160deg,rgba(46,120,110,.14),rgba(10,18,34,.5));border-color:rgba(90,190,170,.26)}
+.slot.special{background:linear-gradient(160deg,rgba(120,90,160,.14),rgba(10,18,34,.5));border-color:rgba(170,130,220,.24)}
+.slot.banish{background:linear-gradient(160deg,rgba(150,80,90,.16),rgba(10,18,34,.5));border-color:rgba(220,120,130,.28)}
+.slot.blank{border:none;background:none}
+.slot.browsable{cursor:zoom-in}
+.slot.browsable:hover{border-color:rgba(216,180,92,.7);box-shadow:0 0 0 1px rgba(216,180,92,.5),0 0 22px rgba(216,180,92,.3)}
+.slot .pile-n{position:absolute;top:4px;right:5px;z-index:2;color:#ffe2a0;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
+#cardLayer{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.card{position:absolute;top:0;left:0;width:var(--cw);height:var(--ch);transform-style:preserve-3d;pointer-events:auto;cursor:pointer;will-change:transform}
+.card .shake{position:absolute;inset:0;transform-style:preserve-3d}
+.card .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s var(--ease);border-radius:3px}
+.card.facedown .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:3px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.62)}
+.face.back{transform:rotateY(180deg);background:radial-gradient(circle at 50% 42%,#6d4f18 0%,#3a2a10 45%,#1b1408 100%);border:2px solid #8b6a24;display:grid;place-items:center}
+.face.back::after{content:"";width:50%;height:50%;background:radial-gradient(circle,rgba(255,225,150,.9),rgba(200,150,60,.15) 60%,transparent 70%);border-radius:50%}
+.face.front{background:#0a0e18;overflow:hidden}
+.cimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:3px}
+.face.front.hasimg .cimg{opacity:1}
+.face.front:not(.hasimg) .cimg{opacity:0}
+.fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center;border:2px solid rgba(0,0,0,.5);border-radius:3px;background:linear-gradient(155deg,#412a5e,#170b22)}
+.card.spell .fallback{background:linear-gradient(155deg,#14544c,#062420)}
+.card.trap .fallback{background:linear-gradient(155deg,#5c1f42,#26081a)}
+.fbname{font-size:10px;font-weight:700;color:#f0e6d0;line-height:1.2;text-shadow:0 1px 3px #000}
+.fbstats{font-size:11px;font-weight:700;color:#ffe9b0}
+.card.apilada .face{box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.card:hover .face{box-shadow:0 0 0 2px var(--gold),0 12px 28px rgba(0,0,0,.7)}
+.card.facedown .face.front{display:none}
+.card.setcard .face.front{display:flex}
+.card.setcard .face.back{display:none}
+.card.setcard .fallback{background:linear-gradient(155deg,#1a2538,#0a1020);border:1px dashed #4a6a95}
+.lp{position:absolute;z-index:30;display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:3px;background:linear-gradient(180deg,rgba(14,22,40,.92),rgba(8,12,24,.8));border:1px solid var(--edge);box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.lp .who{font-size:11px;letter-spacing:.16em;color:#8aa4c8}
+.lp .val{font-size:30px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+#lpOpp{top:20px;left:20px}
+#lpMe{bottom:20px;left:20px}
+#phases,#fasesCentro{position:absolute;right:20px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:5px}
+.ph{padding:8px 16px;border:1px solid var(--edge);color:#7d94b5;background:rgba(10,16,30,.7);min-width:82px;text-align:center;font-size:11px}
+.ph.on{color:#05070d;background:linear-gradient(180deg,var(--gold),#a8842f);border-color:var(--gold);font-weight:800}
+#fasesCentro{left:50%;right:auto;top:50%;flex-direction:row;transform:translate(-50%,-50%);z-index:6;pointer-events:none;opacity:.9}
+.fc{padding:5px 15px;font-size:10px;color:#5f7594;background:rgba(6,11,22,.82);border:1px solid rgba(120,160,220,.2);border-right:none}
+.fc:last-child{border-right:1px solid rgba(120,160,220,.2)}
+.fc.on{color:#080c16;background:linear-gradient(180deg,var(--gold),#a8842f);border-color:var(--gold);font-weight:800}
+#historial{position:absolute;left:20px;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:hidden}
+.hcarta{width:56px;height:82px;border:1px solid var(--edge);border-radius:3px;overflow:hidden;background:#0a0e18}
+.hcarta img{width:100%;height:100%;object-fit:cover}
+#banner{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:60;font-size:30px;font-weight:800;color:var(--gold);text-shadow:0 0 30px rgba(216,180,92,.8);display:none;pointer-events:none}
+#banner.show{display:block}
+#phasecard{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:25;padding:14px 34px;border:1px solid var(--gold);background:rgba(8,14,28,.9);color:#ffe9b0;font-size:20px;font-weight:700;display:none}
+#phasecard.show{display:block}
+#prompt{position:absolute;right:20px;bottom:34px;z-index:40;width:250px;padding:12px;background:rgba(8,14,28,.92);border:1px solid var(--edge);border-radius:4px}
+.pfase{font-size:10px;letter-spacing:.12em;color:#8aa4c8}
+.ptitle{font-size:14px;font-weight:700;color:#f0e6d0;margin:4px 0}
+.pnote{font-size:10px;color:#7d94b5;line-height:1.5}
+#controles{position:absolute;right:20px;bottom:150px;z-index:40;display:flex;flex-direction:column;gap:8px;width:250px}
+#controles button{padding:8px;border:1px solid var(--edge);background:rgba(14,22,40,.9);color:#dce6f5;cursor:pointer;font-family:inherit;font-size:12px}
+#loader{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#8b93a7;font-size:14px}
+.board.compact{--cw:56px;--ch:82px;--colw:84px;--gap:4px;padding-top:2px}
+.app.compact .sidebar{width:128px}
+.app.compact .phase{font-size:8px;padding:2px 0}
+.app.compact .ctrl-grid button,.app.compact .ctrl-grid select{font-size:9px;padding:3px 1px}
+.app.compact .loglist{font-size:9px}
+.board.compact .lp{padding:4px 8px}.board.compact .lp .val{font-size:16px}
+.board.compact #prompt,.board.compact #controles{width:150px;bottom:8px;right:8px}
+.board.compact #controles{bottom:96px}
+.board.compact .fbname{font-size:7px}.board.compact .fc{padding:2px 5px;font-size:7px}
+@media (orientation: landscape) and (max-height:520px){.card-modal{padding:8px}.cm-panel{width:min(560px,94vw);max-height:94vh;padding:10px}.cm-img,.cm-img-ph{width:100px;height:140px}}
 /* ---------- 卡牌详情弹窗 ---------- */
 .card-modal { position: fixed; inset: 0; background: rgba(3,6,12,.82); z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; }
 .card-modal.open { display: flex; }
@@ -213,19 +229,6 @@ select { font-family: inherit; }
 .board.compact .field-divider { margin: 3px 0; }
 .board.compact .win-banner { font-size: 13px; padding: 10px 16px; }
 /* 弹窗在横屏小屏下更紧凑 */
-@media (orientation: landscape) and (max-height: 520px) {
-  .card-modal { padding: 8px; }
-  .cm-panel { width: min(560px, 94vw); max-height: 94vh; padding: 10px 12px 14px; }
-  .cm-head { gap: 10px; }
-  .cm-img, .cm-img-ph { width: 100px; height: 140px; }
-  .cm-name { font-size: 15px; }
-  .cm-alt { font-size: 10px; margin-bottom: 6px; }
-  .cm-tags { gap: 3px; margin-bottom: 8px; }
-  .cm-tag { font-size: 10px; padding: 1px 5px; }
-  .cm-grid { font-size: 11px; gap: 2px 6px; }
-  .cm-sec { margin-top: 10px; padding-top: 6px; }
-  .cm-sec .txt { font-size: 11px; line-height: 1.5; }
-}
 </style>
 </head>
 <body>
@@ -269,31 +272,28 @@ select { font-family: inherit; }
     <div class="log-header">操作记录</div>
     <div class="loglist" id="loglist"></div>
   </aside>
-  <main class="board" id="board">
+  <main class="board" id="stage">
     <div class="loading" id="loading">正在加载并解析录像…</div>
-    <div class="half" id="half-1" style="display:none">
-      <div class="edge-row">
-        <div class="pile clickable" id="deck-1" data-zone="deck" data-player="1"><div class="card-back"></div><span class="pile-badge">0</span><span class="zone-label" id="deck-1-label">卡组(0)</span></div>
-        <div class="hand-row" id="hand-1"></div>
-        <div class="pile clickable" id="extra-1" data-zone="extra" data-player="1"><div class="card-back"></div><span class="pile-badge">0</span><span class="zone-label" id="extra-1-label">额外区(0)</span></div>
+    <div id="plane">
+      <div id="grid">
+        <div class="slot blank"></div><div class="slot special contable" data-owner="0" data-zone="deck" data-slot="0" data-label="卡组" data-n="0"></div><div class="slot st hitzona" data-owner="0" data-zone="st" data-slot="4" data-label="魔陷"></div><div class="slot st empty-label hitzona" data-owner="0" data-zone="st" data-slot="3" data-label="魔陷"></div><div class="slot st empty-label hitzona" data-owner="0" data-zone="st" data-slot="2" data-label="魔陷"></div><div class="slot st hitzona" data-owner="0" data-zone="st" data-slot="1" data-label="魔陷"></div><div class="slot st empty-label hitzona" data-owner="0" data-zone="st" data-slot="0" data-label="魔陷"></div><div class="slot special empty-label browsable contable" data-owner="0" data-zone="extra" data-slot="0" data-label="额外" data-n="0"></div><div class="slot blank"></div>
+        <div class="slot banish empty-label browsable contable" data-owner="0" data-zone="banish" data-slot="0" data-label="除外区" data-n="0"></div><div class="slot special browsable contable" data-owner="0" data-zone="gy" data-slot="0" data-label="墓地" data-n="0"></div><div class="slot empty-label hitzona" data-owner="0" data-zone="m" data-slot="4" data-label="怪兽"></div><div class="slot empty-label hitzona" data-owner="0" data-zone="m" data-slot="3" data-label="怪兽"></div><div class="slot empty-label hitzona" data-owner="0" data-zone="m" data-slot="2" data-label="怪兽"></div><div class="slot hitzona" data-owner="0" data-zone="m" data-slot="1" data-label="怪兽"></div><div class="slot hitzona" data-owner="0" data-zone="m" data-slot="0" data-label="怪兽"></div><div class="slot special empty-label hitzona" data-owner="0" data-zone="field" data-slot="0" data-label="场地"></div><div class="slot blank"></div>
+        <div class="divider"></div>
+        <div class="slot blank"></div><div class="slot special empty-label hitzona" data-owner="1" data-zone="field" data-slot="0" data-label="场地"></div><div class="slot empty-label hitzona" data-owner="1" data-zone="m" data-slot="0" data-label="怪兽"></div><div class="slot empty-label hitzona" data-owner="1" data-zone="m" data-slot="1" data-label="怪兽"></div><div class="slot empty-label hitzona" data-owner="1" data-zone="m" data-slot="2" data-label="怪兽"></div><div class="slot empty-label hitzona" data-owner="1" data-zone="m" data-slot="3" data-label="怪兽"></div><div class="slot empty-label hitzona" data-owner="1" data-zone="m" data-slot="4" data-label="怪兽"></div><div class="slot special browsable contable" data-owner="1" data-zone="gy" data-slot="0" data-label="墓地" data-n="0"></div><div class="slot banish empty-label browsable contable" data-owner="1" data-zone="banish" data-slot="0" data-label="除外区" data-n="0"></div><div class="slot blank"></div>
+        <div class="slot blank"></div><div class="slot special browsable contable" data-owner="1" data-zone="extra" data-slot="0" data-label="额外" data-n="0"></div><div class="slot st empty-label hitzona" data-owner="1" data-zone="st" data-slot="0" data-label="魔陷"></div><div class="slot st empty-label hitzona" data-owner="1" data-zone="st" data-slot="1" data-label="魔陷"></div><div class="slot st empty-label hitzona" data-owner="1" data-zone="st" data-slot="2" data-label="魔陷"></div><div class="slot st empty-label hitzona" data-owner="1" data-zone="st" data-slot="3" data-label="魔陷"></div><div class="slot st empty-label hitzona" data-owner="1" data-zone="st" data-slot="4" data-label="魔陷"></div><div class="slot special contable" data-owner="1" data-zone="deck" data-slot="0" data-label="卡组" data-n="0"></div><div class="slot blank"></div>
       </div>
-      <div class="zone-row spell" id="szone-1"></div>
-      <div class="zone-row" id="mzone-1"></div>
+      <div id="cardLayer"></div>
     </div>
-    <div class="field-divider" id="divider" style="display:none"></div>
-    <div class="field-row" id="field-row" style="display:none">
-      <div class="field-slot" id="field-1" data-field-player="1"><span class="field-name">场地一</span></div>
-      <div class="field-slot" id="field-0" data-field-player="0"><span class="field-name">场地二</span></div>
-    </div>
-    <div class="half mono" id="half-0" style="display:none">
-      <div class="zone-row" id="mzone-0"></div>
-      <div class="zone-row spell" id="szone-0"></div>
-      <div class="edge-row">
-        <div class="pile clickable" id="extra-0" data-zone="extra" data-player="0"><div class="card-back"></div><span class="pile-badge">0</span><span class="zone-label" id="extra-0-label">额外区(0)</span></div>
-        <div class="hand-row" id="hand-0"></div>
-        <div class="pile clickable" id="deck-0" data-zone="deck" data-player="0"><div class="card-back"></div><span class="pile-badge">0</span><span class="zone-label" id="deck-0-label">卡组(0)</span></div>
-      </div>
-    </div>
+    <div class="lp" id="lpOpp"><span class="who" id="nomOpp">—</span><span class="val" id="lpOppVal">8000</span></div>
+    <div class="lp" id="lpMe"><span class="who" id="nomMe">—</span><span class="val" id="lpMeVal">8000</span></div>
+    <div id="phases"><div class="ph" data-p="DP">Draw</div><div class="ph" data-p="SP">Standby</div><div class="ph" data-p="M1">Main 1</div><div class="ph" data-p="BP">Battle</div><div class="ph" data-p="M2">Main 2</div><div class="ph" data-p="EP">End</div></div>
+    <div id="fasesCentro"><div class="fc" data-p="DP">Draw</div><div class="fc" data-p="SP">Standby</div><div class="fc" data-p="M1">Main 1</div><div class="fc" data-p="BP">Battle</div><div class="fc" data-p="M2">Main 2</div><div class="fc" data-p="EP">End</div></div>
+    <div id="historial"></div>
+    <div id="log"></div>
+    <div id="banner"></div>
+    <div id="phasecard"><div class="pcmain"></div></div>
+    <div id="prompt"><div class="pfase">阶段</div><div class="ptitle">录像回放</div><div class="pnote">点击卡牌查看详情 · 点击角标查看区域列表</div></div>
+    <div id="controles"><button id="btn-stage-play">▶ 播放</button><button id="btn-stage-step">单步 ▶</button></div>
     <div class="win-banner" id="winbanner"></div>
   </main>
 </div>
@@ -640,6 +640,11 @@ function imgFallback(img) {
   var sibling = img.nextElementSibling;
   if (sibling) sibling.style.display = "flex";
 }
+function cimgFallback(img) {
+  img.style.display = "none";
+  var face = img.parentNode;
+  if (face && face.classList) face.classList.remove("hasimg");
+}
 function thumbFallback(img) { img.style.display = "none"; }
 function cardUrl(code) {
   return "/api/cards/" + encodeURIComponent(FORMAT) + "/" + encodeURIComponent(code || 0) + "/image?v=" + encodeURIComponent(CARD_IMG_VERSION);
@@ -814,9 +819,17 @@ document.addEventListener("keydown", function (e) {
   if (document.getElementById("zone-modal").classList.contains("open")) closeZoneList();
   else closeCardDetail();
 });
-document.getElementById("board").addEventListener("click", function (e) {
-  var zoneEl = e.target.closest ? e.target.closest("[data-zone][data-player]") : null;
-  if (zoneEl) { openZoneList(zoneEl.getAttribute("data-zone"), Number(zoneEl.getAttribute("data-player"))); return; }
+document.getElementById("stage").addEventListener("click", function (e) {
+  var zoneEl = e.target.closest ? e.target.closest("[data-zone][data-owner]") : null;
+  if (zoneEl) {
+    var owner = Number(zoneEl.getAttribute("data-owner"));
+    var player = viewFlipped ? owner : 1 - owner;
+    var zone = zoneEl.getAttribute("data-zone");
+    if (zone === "gy") zone = "grave";
+    if (zone === "banish") zone = "removed";
+    openZoneList(zone, player);
+    return;
+  }
   var target = e.target.closest ? e.target.closest("[data-card-code]") : null;
   if (target && target.getAttribute("data-card-kind") === "card") { openCardDetail(target.getAttribute("data-card-code")); }
 });
@@ -912,61 +925,121 @@ function activePhaseLabel() {
     default: return "";
   }
 }
-function renderHalf(player, isTop) {
-  var p = state.players[player];
-  var mzId = isTop ? "mzone-1" : "mzone-0";
-  var szId = isTop ? "szone-1" : "szone-0";
-  var mseq = [0, 1, 2, 3, 4];
-  var sseq = [0, 1, 2, 3, 4];
-  // 上半场：怪兽区旁=墓地，魔陷区旁=除外区；下半场按截图对调：怪兽区旁=除外区，魔陷区旁=墓地。
-  document.getElementById(mzId).innerHTML = renderZone(player, LOC.MZONE, mseq,
-    isTop ? p.graveCount : p.removedCount, isTop,
-    isTop ? "grave" : "removed", isTop ? "墓地" : "除外区");
-  document.getElementById(szId).innerHTML = renderZone(player, LOC.SZONE, sseq,
-    isTop ? p.removedCount : p.graveCount, isTop,
-    isTop ? "removed" : "grave", isTop ? "除外区" : "墓地");
-  if (isTop) {
-    document.getElementById("hand-1").innerHTML = renderHand(player);
-    setBadge("deck-1", p.deckCount);
-    setBadge("extra-1", p.extraCount);
-  } else {
-    document.getElementById("hand-0").innerHTML = renderHand(player);
-    setBadge("deck-0", p.deckCount);
-    setBadge("extra-0", p.extraCount);
-  }
+function stageCardHtml(card, x, y, opts) {
+  if (!card) return "";
+  var code = card.code || 0;
+  var opts = opts || {};
+  var cls = "card";
+  if (opts.type === "spell") cls += " spell";
+  else if (opts.type === "trap") cls += " trap";
+  else if (opts.type === "fusion") cls += " fusion";
+  if (opts.facedown) cls += " facedown";
+  if (opts.setcard) cls += " setcard";
+  if (opts.apilada) cls += " apilada";
+  var name = escapeHtml(cname(code));
+  var stat = card.attack !== undefined ? '<span class="fbstats">' + card.attack + '/' + (card.defense !== undefined ? card.defense : '?') + '</span>' : '';
+  var front = '<div class="face front hasimg"><div class="fallback"><span class="fbname">' + name + '</span>' + stat + '</div>' +
+    '<img class="cimg" src="' + escapeAttr(localCardUrl(code)) + '" alt="' + name + '" onerror="cimgFallback(this)"></div>';
+  return '<div class="' + cls + '" data-card-code="' + code + '" data-card-kind="card" ' +
+    'style="transform:translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)' + (opts.rotate ? ' rotateZ(' + opts.rotate + 'deg)' : '') + ';z-index:' + (opts.z || 10) + '">' +
+    '<div class="shake"><div class="inner">' + front + '<div class="face back"></div></div></div></div>';
 }
-function renderFields() {
+function localCardUrl(code) { return "/cards/card_img_full/goat/" + padCode8(code) + ".webp"; }
+function slotPoint(owner, zone, seq) {
+  var slot = document.querySelector('#grid .slot[data-owner="' + owner + '"][data-zone="' + zone + '"][data-slot="' + seq + '"]');
+  if (!slot) return { x: 0, y: 0, w: 112, h: 163 };
+  return { x: slot.offsetLeft + (slot.offsetWidth - slot.offsetWidth) / 2, y: slot.offsetTop, w: slot.offsetWidth, h: slot.offsetHeight };
+}
+function updatePileCount(owner, zone, count) {
+  var slot = document.querySelector('#grid .slot[data-owner="' + owner + '"][data-zone="' + zone + '"]');
+  if (!slot) return;
+  slot.setAttribute("data-n", String(count));
+  var badge = slot.querySelector(".pile-n");
+  if (!badge) { badge = document.createElement("span"); badge.className = "pile-n"; slot.appendChild(badge); }
+  badge.textContent = count;
+}
+function renderStage() {
   var top = viewFlipped ? 0 : 1;
   var bottom = viewFlipped ? 1 : 0;
-  [[1, top], [0, bottom]].forEach(function (pair) {
-    var el = document.getElementById("field-" + pair[0]);
-    if (!el) return;
-    var card = state.players[pair[1]].field;
-    var name = pair[0] === 1 ? "场地一" : "场地二";
-    if (card) {
-      var code = card.code || 0;
-      el.innerHTML = '<div class="' + (name === "场地一" ? "" : "mono ") + 'card" data-card-code="' + code + '" data-card-kind="card">' +
-        '<img class="card-img" data-card-code="' + code + '" data-card-kind="card" alt="" onerror="imgFallback(this)">' +
-        '<div class="card-name-fallback">' + escapeHtml(cname(code)) + '</div>' +
-        '<div class="card-name-label">' + escapeHtml(cname(code)) + '</div></div>';
-    } else {
-      el.innerHTML = '<span class="field-name">' + name + '</span>';
+  var layer = document.getElementById("cardLayer");
+  var html = "";
+  var stack = function (owner, zone, cards, faceDown) {
+    var pt = slotPoint(owner, zone, 0);
+    var shown = cards.slice(-3);
+    shown.forEach(function (card, i) {
+      html += stageCardHtml(card, pt.x + i * 3, pt.y - i * 3, { facedown: faceDown, apilada: i < shown.length - 1, z: 7 + i });
+    });
+  };
+  [[top, 0], [bottom, 1]].forEach(function (pair) {
+    var player = pair[0], owner = pair[1];
+    var p = state.players[player];
+    var hideHand = !showBothHands && player !== 0;
+    p.mzone.forEach(function (card, i) {
+      if (!card) return;
+      var pt = slotPoint(owner, "m", i);
+      html += stageCardHtml(card, pt.x, pt.y, { facedown: false, setcard: isFacedown(card.position), type: "monster" });
+    });
+    p.szone.forEach(function (card, i) {
+      if (!card) return;
+      var pt = slotPoint(owner, "st", i);
+      var type = isSpellCard(card.code) ? "spell" : "trap";
+      html += stageCardHtml(card, pt.x, pt.y, { facedown: false, setcard: isFacedown(card.position), type: type });
+    });
+    if (p.field) {
+      var pf = slotPoint(owner, "field", 0);
+      html += stageCardHtml(p.field, pf.x, pf.y, { setcard: isFacedown(p.field.position), type: isSpellCard(p.field.code) ? "spell" : "trap" });
     }
+    updatePileCount(owner, "deck", p.deckCount);
+    updatePileCount(owner, "extra", p.extraCount);
+    updatePileCount(owner, "gy", p.graveCount);
+    updatePileCount(owner, "banish", p.removedCount);
+    stack(owner, "deck", p.deck.map(function (c) { return { code: c }; }), true);
+    stack(owner, "extra", p.extra.map(function (c) { return { code: c }; }), true);
+    stack(owner, "gy", p.grave.map(function (c) { return { code: c }; }), false);
+    stack(owner, "banish", p.removed.map(function (c) { return { code: c }; }), false);
+    // 手牌：放在对应怪兽区外侧的一排
+    var anchor = slotPoint(owner, "m", 0);
+    var baseY = owner === 0 ? anchor.y - 70 : anchor.y + anchor.h + 8;
+    var cardW = anchor.w;
+    var gap = 4;
+    var totalW = p.hand.length * (cardW + gap);
+    var startX = Math.max(8, (document.getElementById("plane").offsetWidth - totalW) / 2);
+    p.hand.forEach(function (card, i) {
+      html += stageCardHtml(card, startX + i * (cardW + gap), baseY, { facedown: hideHand || isFacedown(card.position), apilada: true, z: 50 + i });
+    });
   });
+  layer.innerHTML = html;
+  document.getElementById("nomOpp").textContent = data.playerNames[top];
+  document.getElementById("lpOppVal").textContent = state.players[top].lp;
+  document.getElementById("nomMe").textContent = data.playerNames[bottom];
+  document.getElementById("lpMeVal").textContent = state.players[bottom].lp;
+}
+function isSpellCard(code) {
+  var info = cardCache[code];
+  return !!(info && info.typeText && info.typeText.indexOf("魔法") >= 0);
 }
 function render() {
   var top = viewFlipped ? 0 : 1;
   var bottom = viewFlipped ? 1 : 0;
   renderPlayerInfos();
   renderMeta();
-  renderHalf(top, true);
-  renderHalf(bottom, false);
-  renderFields();
+  renderStage();
   var active = activePhaseLabel();
   var phaseEls = document.querySelectorAll("[data-phase-label]");
   for (var j = 0; j < phaseEls.length; j++) {
     phaseEls[j].className = "phase" + (phaseEls[j].getAttribute("data-phase-label") === active ? " active" : "");
   }
+  var codeOf = { D: "DP", P: "SP", SP: "SP", MP1: "M1", BP: "BP", MP2: "M2", EP: "EP" };
+  var code = codeOf[active] || "";
+  document.querySelectorAll("#phases .ph, #fasesCentro .fc").forEach(function (el) {
+    var on = el.getAttribute("data-p") === code;
+    el.classList.toggle("on", on);
+  });
+  var phaseText = PHASES[state.phase] || ("阶段 " + state.phase);
+  document.querySelector("#prompt .pfase").textContent = phaseText;
+  document.querySelector("#prompt .ptitle").textContent = state.recent || ("第 " + state.turn + " 回合");
+  document.querySelector("#phasecard .pcmain").textContent = phaseText;
+  document.getElementById("phasecard").classList.toggle("show", !!code && code !== "DP");
   var banner = document.getElementById("winbanner");
   if (state.winner !== null && state.winner !== undefined) {
     banner.style.display = "block";
@@ -1067,14 +1140,18 @@ function pause() {
   playing = false;
   if (timer) { clearInterval(timer); timer = null; }
   document.getElementById("btn-play").textContent = "▶ 继续播放";
+  var sp = document.getElementById("btn-stage-play"); if (sp) sp.textContent = "▶ 播放";
 }
 function play() {
   playing = true;
   document.getElementById("btn-play").textContent = "⏸ 暂停";
+  var sp2 = document.getElementById("btn-stage-play"); if (sp2) sp2.textContent = "⏸ 暂停";
   var interval = parseInt(document.getElementById("speed").value, 10);
   timer = setInterval(function () { if (playing) nextStep(); }, interval);
 }
 document.getElementById("btn-play").onclick = function () { playing ? pause() : play(); };
+document.getElementById("btn-stage-play").onclick = function () { playing ? pause() : play(); };
+document.getElementById("btn-stage-step").onclick = function () { pause(); nextStep(); };
 document.getElementById("btn-step").onclick = function () { pause(); nextStep(); };
 document.getElementById("btn-restart").onclick = function () { pause(); seekTo(-1); };
 document.getElementById("speed").onchange = function () { if (playing) { pause(); play(); } };
@@ -1128,10 +1205,6 @@ fetch(API_URL)
     precompute();
     seekTo(-1);
     document.getElementById("loading").style.display = "none";
-    document.getElementById("half-0").style.display = "block";
-    document.getElementById("half-1").style.display = "block";
-    document.getElementById("divider").style.display = "block";
-    document.getElementById("field-row").style.display = "flex";
     document.getElementById("controls").style.display = "grid";
   })
   .catch(function (err) {

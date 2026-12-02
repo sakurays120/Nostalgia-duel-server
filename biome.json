@@ -22,7 +22,11 @@
 			"!src/evolution-types/**",
 			"!**/*.config.js",
 			"!**/*.config.mjs",
-			"!test/fixtures/**"
+			"!test/fixtures/**",
+			"!web/duel/bot.html",
+			"!web/duel/deckbuilder.html",
+			"!web/duel/protocol.bundle.js",
+			"!web/duel/decks.js"
 		]
 	},
 	"formatter": {
