@@ -75,6 +75,22 @@ export function renderLeaderboardPage(formatId: string): string {
 			padding: 0.25rem;
 			border-radius: 8px;
 			border: 1px solid var(--border);
+			/* 菜单过多时可横向滚动，不挤压文字 */
+			overflow-x: auto;
+			overflow-y: hidden;
+			scrollbar-width: thin;
+			scrollbar-color: var(--muted) transparent;
+			-webkit-overflow-scrolling: touch;
+		}
+		.tabs::-webkit-scrollbar {
+			height: 5px;
+		}
+		.tabs::-webkit-scrollbar-track {
+			background: transparent;
+		}
+		.tabs::-webkit-scrollbar-thumb {
+			background: var(--muted);
+			border-radius: 3px;
 		}
 		.tab-btn {
 			background: transparent;
@@ -85,6 +101,8 @@ export function renderLeaderboardPage(formatId: string): string {
 			cursor: pointer;
 			font-size: 0.9rem;
 			font-weight: 500;
+			white-space: nowrap;
+			flex: 0 0 auto;
 			transition: all 0.15s ease;
 		}
 		.tab-btn:hover {
@@ -364,8 +382,7 @@ export function renderLeaderboardPage(formatId: string): string {
 		}
 		@media (max-width: 768px) {
 			header { flex-direction: column; align-items: stretch; }
-			.tabs { justify-content: stretch; }
-			.tab-btn { flex: 1; text-align: center; }
+			.tabs { justify-content: flex-start; }
 			.toolbar { flex-direction: column; align-items: stretch; }
 			.controls-group { width: 100%; justify-content: space-between; }
 		}

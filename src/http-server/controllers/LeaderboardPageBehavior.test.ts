@@ -209,6 +209,16 @@ describe("LeaderboardPage client-side scripts and behavior specification", () =>
 			expect(html1109).not.toContain("查卡器");
 		});
 
+		it("scrolls the nav horizontally on narrow screens with a 5px muted scrollbar", () => {
+			expect(htmlGoat).toContain("overflow-x: auto;");
+			expect(htmlGoat).toContain("scrollbar-color: var(--muted) transparent;");
+			expect(htmlGoat).toContain(".tabs::-webkit-scrollbar {");
+			expect(htmlGoat).toContain("height: 5px;");
+			expect(htmlGoat).toContain("background: var(--muted);");
+			expect(htmlGoat).toContain("white-space: nowrap;");
+			expect(htmlGoat).not.toContain(".tab-btn { flex: 1; text-align: center; }");
+		});
+
 		it("uses the gold accent colour and brightens on hover", () => {
 			expect(htmlGoat).toContain('class="tab-btn gold-link"');
 			expect(htmlGoat).toContain(".tab-btn.gold-link {");
