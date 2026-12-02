@@ -123,7 +123,9 @@ describe("ReplayPlayPageBehavior", () => {
 	it("renders face-down cards with the shared card back and type-coloured names", () => {
 		expect(html).toContain('class="rb-back"');
 		expect(html).toContain("rb-cardname");
-		expect(html).toContain('url("/duel/card-back.jpg")');
+		// The back is inlined as a data URI so it never depends on a static file.
+		expect(html).toContain('--card-back: url("data:image/jpeg;base64,');
+		expect(html).toContain("background-image: var(--card-back)");
 		expect(html).toContain("isFacedown(");
 		// six card-type colour classes: normal, effect, spell, trap, extra, ritual
 		for (const cls of ["ct-normal", "ct-effect", "ct-spell", "ct-trap", "ct-extra", "ct-ritual"]) {
@@ -131,6 +133,15 @@ describe("ReplayPlayPageBehavior", () => {
 		}
 		expect(html).toContain('if (t.indexOf("融合") >= 0 || t.indexOf("同调") >= 0 || t.indexOf("超量") >= 0 || t.indexOf("连接") >= 0) return "ct-extra";');
 		expect(html).toContain('if (t.indexOf("仪式") >= 0) return "ct-ritual";');
+	});
+
+	it("shows the card back only on non-empty deck and extra deck piles", () => {
+		expect(html).toContain(".rb-pileback {");
+		expect(html).toContain('if (zone === "deck" || zone === "extra") {');
+		expect(html).toContain("slot.innerHTML = '<div class=\"rb-pileback\"></div>';");
+		// zero count clears the slot instead of painting a back
+		expect(html).toContain("// An empty deck / extra deck shows nothing at all (no card back).");
+		expect(html).toContain("if (total <= 0) return;");
 	});
 
 	it("pauses playback while a popup is open and resumes after closing", () => {

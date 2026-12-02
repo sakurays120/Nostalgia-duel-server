@@ -256,7 +256,7 @@ body { background: #090c12; color: #d8dee9; font-family: "Microsoft YaHei", "Pin
 /* ---------- 平面牌桌（重写） ---------- */
 #stage { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 10px; overflow: hidden; background: radial-gradient(1200px 700px at 50% 45%, #16203a 0%, #0b1020 62%, #05070d 100%); }
 #stage .loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #8b93a7; font-size: 14px; }
-.rb-table { --cw: min(9.4vw, 10.5vh, 96px); --hw: calc(var(--cw) * 0.62); display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: calc(9 * var(--cw) + 32px); margin: 0 auto; }
+.rb-table { --cw: min(9.4vw, 10.5vh, 96px); --hw: calc(var(--cw) * 0.62); --card-back: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACweISchHCwnJCcyLyw1Qm9IQj09QohhZlBvoY2ppp6Nm5ixx//Ysbzxv5ib3v/g8f//////rNX/////////////2wBDAS8yMkI6QoJISIL/t5u3////////////////////////////////////////////////////////////////////wAARCABmAEYDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAECAwT/xAAxEAABAwIFAwIEBQUAAAAAAAABAAIRAzEEEiFBYSJRgRNxFDIz0QUjNJHBQkNiobH/xAAXAQADAQAAAAAAAAAAAAAAAAAAAQID/8QAGxEBAQEBAAMBAAAAAAAAAAAAAAERMQISIUH/2gAMAwEAAhEDEQA/AMa9Yh7odbaP5WIr1Dd3gBTifrOCG6DqYCRadAPdRJMa79M1qo307wma9QCC+D7JtPptD8xcdgLKHVXO1dl/lBn69UR1aJvxFUGQYabSFkXGCA7Q3SsIMp5E63OJflEGDvymMRUyEl8nsAsAZIn2TLiQ8E6kzwlh67MHXe8OzGYQs8DZ6FF6GeJ+u86C26yvoLK8V+ocpHSJ3Wk4V6ogk9RJPYKbmJH7SjNtMd1B1tbuUFrTKQddeLKdoNudlMkbq2kPEb7fZMaGtzPLSQDsp+yR4V0xmICA6cFADkJYS7/dCy8uriazQatRxsCFzudOq2xLpquGyxdAdB2C0ifINE6mwupc6eFTjADfJ91CaKEwdZGiSEyWBmJ/dOmeoEbEIpmHzwhoggcpLjrwY1f7oTwepchZXq2NRmZ9R3ICygOdmnUm3C2/uvB91gz6gHhXCqIlw5SVWIUq2dCEJjTVBGPmMKgOrykwQ1x4gJtMOnskuOzBuAL0LLCAnMhZXq80y6ar2nwud3S72K2I/PcdgsXCHEFXC8iiZG41UkaSPKrkbJG6pCU2gEwSByVWSRIIPlGXuQEDFNfEho4lKdDFzol/xV8gk/MbDsEjdOBbOcdkJ/h4jPKFneqY14Fc3uPCl4y1yLoxX13LNpOcHeVpOC38NpaJmUOYW6jVp3QYBEEWQCWWMTcJkQ1T0B+yV7RKpsN1cweSghTaXvAEebBbVWQC6MzjvsFHrnOA0NYybLMZ6hv5cYU/VbI7MO3IIiDAJQpwIJzTt3QovT1dfB5qpcHxKyGE6vmQhPaJD+B/z/0mMKQdH694QhL2p4XwYN3K6mBJg57CEIRtGM/g4/rVNwWaIfEcIQj2oyOvDYf0gZdmJ3KEITZ1/9k="); display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: calc(9 * var(--cw) + 32px); margin: 0 auto; }
 .rb-side { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(var(--cw) * 0.5); }
 .rb-pinfo { display: flex; align-items: baseline; gap: 8px; padding: 2px 8px; border: 1px solid rgba(120,160,220,.22); border-radius: 3px; background: linear-gradient(180deg, rgba(14,22,40,.92), rgba(8,12,24,.8)); min-width: 0; }
 .rb-pname { font-size: calc(var(--cw) * 0.15 + 2px); color: #a8bcd8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 22ch; }
@@ -282,8 +282,10 @@ body { background: #090c12; color: #d8dee9; font-family: "Microsoft YaHei", "Pin
 .rb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .rb-cardname { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 2px 3px; font-size: calc(var(--cw) * 0.115); line-height: 1.2; text-align: center; color: #fff; background: rgba(0,0,0,.62); display: none; word-break: break-all; pointer-events: none; }
 .rb-card.rb-imgfail .rb-cardname { display: block; }
-.rb-back { position: absolute; inset: 0; background-image: url("/duel/card-back.jpg"); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.rb-back { position: absolute; inset: 0; background-image: var(--card-back); background-size: 100% 100%; background-position: center; display: flex; align-items: center; justify-content: center; padding: 4px; }
 .rb-back .rb-cardname { position: static; display: block; background: transparent; color: var(--type-name, #ffd94a); font-weight: 700; font-size: calc(var(--cw) * 0.13); text-shadow: 0 1px 3px #000; text-align: center; }
+/* 主卡组 / 额外卡组的牌堆：整格铺卡背，不显示文字 */
+.rb-pileback { position: absolute; inset: 0; border-radius: 3px; background-image: var(--card-back); background-size: 100% 100%; background-repeat: no-repeat; box-shadow: 0 2px 6px rgba(0,0,0,.55); }
 .rb-phases { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 2px 0; }
 .rb-phases .ph { padding: 3px 0; text-align: center; font-size: calc(var(--cw) * 0.12); color: #7f8a9e; background: #141a26; border: 1px solid #263041; border-radius: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rb-phases .ph.on { background: linear-gradient(180deg, #c04a83, #a23268); color: #fff; border-color: #d14b88; font-weight: 700; }
@@ -988,16 +990,24 @@ function rbPile(side, player, zone, cards, count, faceDown) {
   var slot = rbSlot(side, zone, 0);
   if (!slot) return;
   var total = typeof count === "number" ? count : cards.length;
-  if (cards.length) {
+  slot.innerHTML = "";
+  slot.classList.remove("rb-has");
+  // An empty deck / extra deck shows nothing at all (no card back).
+  if (total <= 0) return;
+  var painted = false;
+  if (zone === "deck" || zone === "extra") {
+    // Main and extra decks are always face down: the whole slot is the back.
+    slot.innerHTML = '<div class="rb-pileback"></div>';
+    painted = true;
+  } else if (cards.length) {
     slot.innerHTML = rbCardHtml({ code: handCode(cards[cards.length - 1]) }, player, zone, { facedown: faceDown });
-    slot.classList.add("rb-has");
+    painted = true;
   }
-  if (total > 0) {
-    var badge = document.createElement("span");
-    badge.className = "rb-count";
-    badge.textContent = total;
-    slot.appendChild(badge);
-  }
+  if (painted) slot.classList.add("rb-has");
+  var badge = document.createElement("span");
+  badge.className = "rb-count";
+  badge.textContent = total;
+  slot.appendChild(badge);
 }
 function renderHalf(side, player) {
   var p = state.players[player];
