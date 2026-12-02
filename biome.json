@@ -26,7 +26,8 @@
 			"!web/duel/bot.html",
 			"!web/duel/deckbuilder.html",
 			"!web/duel/protocol.bundle.js",
-			"!web/duel/decks.js"
+			"!web/duel/decks.js",
+			"!data/**"
 		]
 	},
 	"formatter": {
@@ -124,11 +125,18 @@
 		"formatter": {
 			"quoteStyle": "double"
 		},
-		"globals": ["exports"]
+		"globals": [
+			"exports"
+		]
 	},
 	"overrides": [
 		{
-			"includes": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
+			"includes": [
+				"**/*.ts",
+				"**/*.tsx",
+				"**/*.mts",
+				"**/*.cts"
+			],
 			"linter": {
 				"rules": {
 					"complexity": {
@@ -167,7 +175,11 @@
 			}
 		},
 		{
-			"includes": ["**/*.test.ts", "**/*.spec.ts", "tests/**/*.ts"],
+			"includes": [
+				"**/*.test.ts",
+				"**/*.spec.ts",
+				"tests/**/*.ts"
+			],
 			"linter": {
 				"rules": {
 					"style": {

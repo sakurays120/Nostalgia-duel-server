@@ -30,6 +30,9 @@ import { GetRoomListController } from "../controllers/GetRoomListController";
 import { InspectPageController } from "../controllers/InspectPageController";
 import { RoomListController } from "../controllers/RoomListController";
 import { SearchCardsController } from "../controllers/SearchCardsController";
+import { SearchCardDatabaseController } from "../controllers/SearchCardDatabaseController";
+import { GetCardDatabaseDetailController } from "../controllers/GetCardDatabaseDetailController";
+import { CardSearchPageController } from "../controllers/CardSearchPageController";
 import { ServerMessagesController } from "../controllers/ServerMessagesController";
 import { ResetPasswordController } from "../controllers/ResetPasswordController";
 import { ResetUserPassword } from "../../shared/user-profile/application/ResetUserPassword";
@@ -73,6 +76,20 @@ export function loadRoutes(app: Express, logger: Logger, tickets: TicketReposito
 	app.get("/api/cards/:format/:code/image", RateLimitMiddleware, async (req, res) => {
 		await new GetCardImageController().run(req, res);
 	});
+
+	// 查卡器：数据来自 card_data_with_rules 表。
+	app.get("/api/card-db", RateLimitMiddleware, async (req, res) => {
+		await new SearchCardDatabaseController().run(req, res);
+	});
+
+	app.get("/api/card-db/:cardId", RateLimitMiddleware, async (req, res) => {
+		await new GetCardDatabaseDetailController().run(req, res);
+	});
+
+	// 查卡器页面仅在 goat 赛制提供。
+	app.get("/leaderboards/:format/cards", (req, res) =>
+		new CardSearchPageController().run(req, res),
+	);
 
 	app.get("/leaderboards/:format/player", (req, res) =>
 		new PlayerDetailPageController().run(req, res),

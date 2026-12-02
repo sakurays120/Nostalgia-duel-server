@@ -378,6 +378,8 @@ export function renderLeaderboardPage(formatId: string): string {
 			<button class="tab-btn" data-tab="ladder">天梯排行</button>
 			${supportsDeckUsage(formatId) ? `<a href="/leaderboards/${formatId}/usage" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">使用率</a>` : ""}
 			${supportsDeckMatchups(formatId) ? `<a href="/leaderboards/${formatId}/deck-stats" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">卡组胜率</a>` : ""}
+			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/cards" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">查卡器</a>` : ""}
+			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/cards" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">查卡器</a>` : ""}
 		</nav>
 	</header>
 
