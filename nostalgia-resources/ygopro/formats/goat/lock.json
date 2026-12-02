@@ -23,7 +23,7 @@
 			},
 			"scripts": {
 				"fileCount": 385,
-				"sha256": "2fc917810408a3d2519753c131b43aaa2a173f90eade123f8e9066ebce5eae91",
+				"sha256": "dc93b1bec135703af6b919a033c0780510b4e11b1d12402b3b55c0cd8aa96994",
 				"source": {
 					"repository": "https://github.com/Fluorohydride/ygopro-scripts",
 					"commit": "090e881772f488e1256c456b827d5cbed4facf79"

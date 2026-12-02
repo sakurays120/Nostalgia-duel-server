@@ -22,6 +22,7 @@ const LFLIST_1109 =
 const BASE_POOL_SIZE = 5399;
 const POOL_1103_SIZE = 5197;
 const POOL_1109_SIZE = 5310;
+const POOL_GOAT_SIZE = 1740;
 const TYPE_TOKEN = 0x4000;
 
 describe("NostalgiaResourceGenerator", () => {
@@ -103,12 +104,13 @@ describe("NostalgiaResourceGenerator", () => {
 		);
 	});
 
-	it("locks the fixed card pool sizes (5399 / 5197 / 5310)", () => {
+	it("locks the fixed card pool sizes (5399 / 5197 / 5310 / 1740)", () => {
 		const fixedSizes = {
 			inputs: { baseDatabase: { count: BASE_POOL_SIZE } },
 			formats: {
 				"1103": { cardPool: { count: POOL_1103_SIZE } },
 				"1109": { cardPool: { count: POOL_1109_SIZE } },
+				goat: { cardPool: { count: POOL_GOAT_SIZE } },
 			},
 		};
 		expect(() => assertFixedPoolSizes(fixedSizes)).not.toThrow();
@@ -118,6 +120,7 @@ describe("NostalgiaResourceGenerator", () => {
 				formats: {
 					"1103": { cardPool: { count: 4 } },
 					"1109": { cardPool: { count: 4 } },
+					goat: { cardPool: { count: POOL_GOAT_SIZE } },
 				},
 			}),
 		).toThrow("base card pool mismatch: expected 5399, got 4");
@@ -127,9 +130,20 @@ describe("NostalgiaResourceGenerator", () => {
 				formats: {
 					"1103": { cardPool: { count: 4 } },
 					"1109": { cardPool: { count: POOL_1109_SIZE } },
+					goat: { cardPool: { count: POOL_GOAT_SIZE } },
 				},
 			}),
 		).toThrow("format 1103 card pool mismatch: expected 5197, got 4");
+		expect(() =>
+			assertFixedPoolSizes({
+				inputs: { baseDatabase: { count: BASE_POOL_SIZE } },
+				formats: {
+					"1103": { cardPool: { count: POOL_1103_SIZE } },
+					"1109": { cardPool: { count: POOL_1109_SIZE } },
+					goat: { cardPool: { count: 4 } },
+				},
+			}),
+		).toThrow("format goat card pool mismatch: expected 1740, got 4");
 	});
 
 	it("writes a lock and rejects missing or drifted fixed resources", async () => {
@@ -264,25 +278,23 @@ describe("NostalgiaResourceGenerator", () => {
 		fs.rmSync(resourceRoot, { recursive: true, force: true });
 	});
 
-	it("accepts only inactive GOAT placeholders outside the resource lock", async () => {
+	it("rejects extra entries inside the GOAT format directory", async () => {
 		const resourceRoot = await buildLockFixture();
 		const lockPath = path.join(resourceRoot, "lock.json");
-		const goatDir = path.join(resourceRoot, "ygopro", "formats", "goat");
-		const scriptDir = path.join(goatDir, "script");
 		try {
 			await writeNostalgiaResourceLock(resourceRoot, lockPath);
-			fs.mkdirSync(scriptDir, { recursive: true });
-			fs.writeFileSync(path.join(goatDir, "README.md"), "Inactive placeholder\n");
-			fs.writeFileSync(path.join(scriptDir, ".gitkeep"), "");
 			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).resolves.toBeUndefined();
 
-			for (const file of [path.join(goatDir, "lflist.conf"), path.join(scriptDir, "c1.lua")]) {
-				fs.writeFileSync(file, "");
-				await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow(
-					path.basename(file),
-				);
-				fs.rmSync(file);
-			}
+			const goatDir = path.join(resourceRoot, "ygopro", "formats", "goat");
+			fs.writeFileSync(path.join(goatDir, "evil.txt"), "x");
+			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("evil.txt");
+			fs.rmSync(path.join(goatDir, "evil.txt"));
+
+			fs.writeFileSync(path.join(goatDir, "script", "evil.txt"), "x");
+			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("evil.txt");
+			fs.rmSync(path.join(goatDir, "script", "evil.txt"));
+
+			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).resolves.toBeUndefined();
 		} finally {
 			fs.rmSync(resourceRoot, { recursive: true, force: true });
 		}
@@ -295,6 +307,7 @@ describe("NostalgiaResourceGenerator", () => {
 		const lflistPath = path.join(goatDir, "lflist.conf");
 		try {
 			fs.mkdirSync(path.join(goatDir, "script"), { recursive: true });
+			fs.rmSync(path.join(goatDir, "cards.cdb"));
 			fs.rmSync(path.join(resourceRoot, "ygopro", "formats", "1109"), { recursive: true });
 			const sourceList = "!2005.4.1\n4 1\n!2005.4.1 W/O Exarion\n4 2\n";
 			fs.writeFileSync(lflistPath, sourceList);
@@ -393,9 +406,20 @@ async function buildLockFixture(overrides?: {
 	const cdbPath = path.join(resourceRoot, "ygopro", "base", "cards.cdb");
 	const format1103Dir = path.join(resourceRoot, "ygopro", "formats", "1103");
 	const format1109Dir = path.join(resourceRoot, "ygopro", "formats", "1109");
+	const formatGoatDir = path.join(resourceRoot, "ygopro", "formats", "goat");
 	fs.mkdirSync(path.join(resourceRoot, "ygopro", "base", "script"), { recursive: true });
 	fs.mkdirSync(path.join(format1103Dir, "script"), { recursive: true });
 	fs.mkdirSync(path.join(format1109Dir, "script"), { recursive: true });
+	// GOAT is a proper format: the fixture carries its full resource set.
+	fs.mkdirSync(path.join(formatGoatDir, "script"), { recursive: true });
+	fs.writeFileSync(path.join(formatGoatDir, "README.md"), "GOAT format resources\n", "utf-8");
+	fs.writeFileSync(
+		path.join(formatGoatDir, "lflist.conf"),
+		"!2005.4.1\n4 1\n!2005.4.1 W/O Exarion\n4 2\n",
+		"utf-8",
+	);
+	fs.writeFileSync(path.join(formatGoatDir, "lock.json"), "{}\n", "utf-8");
+	fs.writeFileSync(path.join(formatGoatDir, "script", "c4.lua"), "-- goat script\n", "utf-8");
 
 	const SQL = await initSqlJs();
 	const database = new SQL.Database();
@@ -413,6 +437,19 @@ async function buildLockFixture(overrides?: {
 	for (const script of ["constant.lua", "procedure.lua", "utility.lua", "c1.lua"]) {
 		fs.writeFileSync(path.join(resourceRoot, "ygopro", "base", "script", script), script, "utf-8");
 	}
+	// GOAT card pool at the fixed contract size: 1739 regular cards plus
+	// Exarion Universe (banned, quantity 0) = 1740 whitelist entries, with a
+	// token definition excluded from the pool.
+	const goatDatabase = new SQL.Database();
+	goatDatabase.run("CREATE TABLE datas (id INTEGER PRIMARY KEY, type INTEGER DEFAULT 0)");
+	goatDatabase.run(
+		`INSERT INTO datas (id) VALUES ${range(1, 1739)
+			.map((id) => `(${id})`)
+			.join(",")}, (63749102)`,
+	);
+	goatDatabase.run(`INSERT INTO datas (id, type) VALUES (500000011, ${TYPE_TOKEN | 0x1})`);
+	fs.writeFileSync(path.join(formatGoatDir, "cards.cdb"), Buffer.from(goatDatabase.export()));
+	goatDatabase.close();
 	if (overrides?.tokenScript) {
 		fs.writeFileSync(
 			path.join(resourceRoot, "ygopro", "base", "script", "c2.lua"),

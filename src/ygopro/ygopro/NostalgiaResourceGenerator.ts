@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import initSqlJs from "sql.js";
@@ -14,13 +15,14 @@ const GOAT_LIST_HEADER = /^!2005\.0?4\.0?1 W\/O Exarion$/;
 const EXARION_UNIVERSE = 63749102;
 const MIN_CARD_ID = 1;
 const MAX_CARD_ID = 0x7fffffff;
-const ALLOWED_FORMAT_IDS = new Set(["1103", "1109"]);
+const ALLOWED_FORMAT_IDS = new Set(["1103", "1109", "goat"]);
 
-/** 固定环境的卡池数量契约：基础数据库（5320 实卡 + 79 个脚本引用 token）与 1103/1109 白名单的唯一规模。 */
+/** 固定环境的卡池数量契约：基础数据库（5320 实卡 + 79 个脚本引用 token）、1103/1109 白名单与 GOAT 独立卡池的唯一规模。 */
 export const EXPECTED_NOSTALGIA_POOL_SIZES: Readonly<Record<string, number>> = Object.freeze({
 	base: 5399,
 	"1103": 5197,
 	"1109": 5310,
+	goat: 1740,
 });
 /** ygopro TYPE_TOKEN 位：CDB 中带该位的卡是脚本生成 token 所需的虚拟卡元数据 */
 const TYPE_TOKEN = 0x4000;
@@ -201,7 +203,7 @@ export async function checkNostalgiaResourceLock(
 }
 
 /**
- * 断言 lock 中的卡池数量与固定环境契约一致（基础 5320 实卡 + 79 token、1103 5197、1109 5310），
+ * 断言 lock 中的卡池数量与固定环境契约一致（基础 5320 实卡 + 79 token、1103 5197、1109 5310、goat 1740），
  * 防止错误资源配合重新生成的 lock 通过门禁。
  */
 export function assertFixedPoolSizes(lock: {
@@ -242,7 +244,7 @@ export function assertFixedPoolSizes(lock: {
  *       ├── base/{cards.cdb, script/*.lua}
  *       └── formats/
  *           ├── {1103,1109}/{lflist.conf, script/*.lua}
- *           └── goat/{README.md, script/.gitkeep}（可选占位，不参与资源锁）
+ *           └── goat/{README.md, lflist.conf, cards.cdb, lock.json, script/*.lua}（完整正式格式）
  *
  * 启用赛制的 script 目录只允许 .lua 文件与 .gitkeep，不允许子目录；
  * 其余越界条目（包括未启用赛制的卡表和脚本）都拒绝。
@@ -288,36 +290,22 @@ export async function checkNostalgiaResourceBoundaries(
 		]),
 		"formats",
 	);
-	if (profile === "goat") {
-		const goatDir = path.join(formatsDir, "goat");
-		await expectEntries(
-			goatDir,
-			new Map([
-				["README.md", "file"],
-				["lflist.conf", "file"],
-				["cards.cdb", "file"],
-				["lock.json", "file"],
-				["script", "dir"],
-			]),
-			"GOAT resource",
-		);
-		await expectScriptDirectory(path.join(goatDir, "script"));
-	} else if (formatEntries.some((entry) => entry.name === "goat")) {
-		const goatDir = path.join(formatsDir, "goat");
-		await expectEntries(
-			goatDir,
-			new Map([
-				["README.md", "file"],
-				["script", "dir"],
-			]),
-			"GOAT placeholder",
-		);
-		await expectEntries(
-			path.join(goatDir, "script"),
-			new Map([[".gitkeep", "file"]]),
-			"GOAT script placeholder",
-		);
-	}
+	// GOAT is a proper format in every profile: its directory always carries the
+	// full curated resource set (the dedicated CDB, the GOAT ban list, its own
+	// lock and scripts), regardless of which profile generated the root lock.
+	const goatDir = path.join(formatsDir, "goat");
+	await expectEntries(
+		goatDir,
+		new Map([
+			["README.md", "file"],
+			["lflist.conf", "file"],
+			["cards.cdb", "file"],
+			["lock.json", "file"],
+			["script", "dir"],
+		]),
+		"GOAT resource",
+	);
+	await expectScriptDirectory(path.join(goatDir, "script"));
 
 	for (const formatId of getActiveNostalgiaFormatIds(profile)) {
 		if (formatId === "goat") continue;
@@ -405,11 +393,11 @@ async function buildNostalgiaResourceLock(
 		path.join(resourceRoot, "ygopro", "formats", id, "script"),
 	);
 	const scriptTokenIds = await scanTokenCodes(formatScriptDirectories);
-	const validateBaseTokens = async (goatCardIds?: Set<number>) => {
-		const baseTokens = await scanTokenCodes([baseScriptDirectory], (filename) => {
-			const cardId = /^c(\d+)\.lua$/.exec(path.basename(filename))?.[1];
-			return !goatCardIds || !cardId || goatCardIds.has(Number(cardId));
-		});
+	// Token consistency always scans the full base script set: the base CDB's
+	// 79 token cards are covered by 79 script references in both profiles, and
+	// the GOAT CDB carries its own superset of token definitions.
+	const validateBaseTokens = async () => {
+		const baseTokens = await scanTokenCodes([baseScriptDirectory]);
 		const referencedTokens = new Set([...scriptTokenIds, ...baseTokens]);
 		const missingTokens = [...referencedTokens].filter((cardId) => !baseTokenIds.has(cardId));
 		if (missingTokens.length > 0) {
@@ -433,14 +421,40 @@ async function buildNostalgiaResourceLock(
 			activeFormats.map(async (formatId) => {
 				const lflistPath = path.join(resourceRoot, "ygopro", "formats", formatId, "lflist.conf");
 				const sourceText = await readFile(lflistPath, "utf-8");
-				const text =
-					formatId === "goat"
-						? prepareGoatLfList(sourceText, baseDatabasePath, baseCardIds, baseTokenIds)
-						: sourceText;
-				const validated = validateFormatWhitelist(text, baseCardIds);
+				let text = sourceText;
+				let formatCardIds = baseCardIds;
+				let formatTokenIds = baseTokenIds;
 				if (formatId === "goat") {
-					validateGoatWhitelist(validated, baseTokenIds);
-					await validateBaseTokens(validated.cardIds);
+					// GOAT is a proper format with its own curated CDB: its whitelist
+					// is derived from that database, not from the active base pool.
+					const goatDatabasePath = path.join(
+						resourceRoot,
+						"ygopro",
+						"formats",
+						"goat",
+						"cards.cdb",
+					);
+					const hasCompleteWhitelist = sourceText
+						.split(/\r?\n/)
+						.some((line) => line.trim() === "$whitelist");
+					if (!hasCompleteWhitelist && !existsSync(goatDatabasePath)) {
+						throw new Error(
+							"GOAT needs a curated formats/goat/cards.cdb or a complete $whitelist in its LFList",
+						);
+					}
+					if (baseDatabasePath === goatDatabasePath) {
+						formatCardIds = baseCardIds;
+						formatTokenIds = baseTokenIds;
+					} else if (existsSync(goatDatabasePath)) {
+						formatCardIds = new Set(await readCdbCardIds(goatDatabasePath));
+						formatTokenIds = new Set(await readCdbTokenIds(goatDatabasePath));
+					}
+					text = prepareGoatLfList(sourceText, goatDatabasePath, formatCardIds, formatTokenIds);
+				}
+				const validated = validateFormatWhitelist(text, formatCardIds);
+				if (formatId === "goat") {
+					validateGoatWhitelist(validated, formatTokenIds);
+					await validateBaseTokens();
 				}
 				const scripts = await summarizeScripts(
 					path.join(resourceRoot, "ygopro", "formats", formatId, "script"),

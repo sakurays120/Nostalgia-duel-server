@@ -48,6 +48,25 @@
 					"commit": "090e881772f488e1256c456b827d5cbed4facf79"
 				}
 			}
+		},
+		"goat": {
+			"cardPool": {
+				"count": 1740,
+				"cardIdsSha256": "19113888697a2d780c231877adb76475225b283fd425692bdd7d66952a6c49af"
+			},
+			"lflist": {
+				"path": "ygopro/formats/goat/lflist.conf",
+				"hash": 2979475014,
+				"sha256": "09c792196c54ec6c93df5d067f000d42f59174b2c666253c3347a37a924b37ea"
+			},
+			"scripts": {
+				"fileCount": 385,
+				"sha256": "dc93b1bec135703af6b919a033c0780510b4e11b1d12402b3b55c0cd8aa96994",
+				"source": {
+					"repository": "https://github.com/Fluorohydride/ygopro-scripts",
+					"commit": "090e881772f488e1256c456b827d5cbed4facf79"
+				}
+			}
 		}
 	},
 	"scripts": {
