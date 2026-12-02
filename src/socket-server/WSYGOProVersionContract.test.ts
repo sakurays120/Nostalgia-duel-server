@@ -30,6 +30,7 @@ import { YGOProStocChat } from "ygopro-msg-encode";
 import { WSYGOProServer } from "./WSYGOProServer";
 import { HandshakeTicketAuthenticator } from "./HandshakeTicketAuthenticator";
 import { TicketRepository } from "../shared/ticket/domain/TicketRepository";
+import { config } from "src/config";
 
 jest.setTimeout(10_000);
 
@@ -108,6 +109,9 @@ describe("WSYGOProServer · protocol version gate", () => {
 		});
 
 	beforeEach(() => {
+		// This suite exercises the multi-format 2011 flow; the server default
+		// profile is goat, so the 2011 profile is set explicitly here.
+		config.resources.profile = "2011";
 		JoinStrategyRegistry.setStrategies([
 			new NostalgiaJoinStrategy({ getBanListHash: () => 1109 }),
 			new DefaultJoinStrategy(),
@@ -121,6 +125,7 @@ describe("WSYGOProServer · protocol version gate", () => {
 	});
 
 	afterEach(() => {
+		config.resources.profile = "goat";
 		for (const room of [...YGOProRoomList.getRooms()]) {
 			YGOProRoomList.deleteRoom(room);
 		}

@@ -1,8 +1,10 @@
 const { pathsToModuleNameMapper } = require("ts-jest");
 const { compilerOptions } = require("./tsconfig");
 
-// Most suites exercise the existing 1103/1109 fixtures.
-process.env.NOSTALGIA_PROFILE ??= "2011";
+// This is the GOAT rule-1 server: tests default to the goat profile, matching
+// the runtime default in src/config. Suites that exercise the 2011 fixtures
+// set NOSTALGIA_PROFILE=2011 explicitly.
+process.env.NOSTALGIA_PROFILE ??= "goat";
 
 module.exports = {
 	preset: "ts-jest",

@@ -149,36 +149,36 @@ describe("NostalgiaResourceGenerator", () => {
 	it("writes a lock and rejects missing or drifted fixed resources", async () => {
 		const resourceRoot = await buildLockFixture();
 		const lockPath = path.join(resourceRoot, "lock.json");
-		await writeNostalgiaResourceLock(resourceRoot, lockPath);
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).resolves.toBeUndefined();
+		await writeNostalgiaResourceLock(resourceRoot, lockPath, "2011");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).resolves.toBeUndefined();
 		fs.appendFileSync(
 			path.join(resourceRoot, "ygopro", "formats", "1103", "lflist.conf"),
 			"# drift\n",
 			"utf-8",
 		);
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("drift");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("drift");
 		fs.rmSync(path.join(resourceRoot, "ygopro", "formats", "1103", "lflist.conf"));
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow();
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow();
 		fs.rmSync(resourceRoot, { recursive: true, force: true });
 	});
 
 	it("rejects a missing lock file and a missing base database", async () => {
 		const resourceRoot = await buildLockFixture();
 		const lockPath = path.join(resourceRoot, "lock.json");
-		await writeNostalgiaResourceLock(resourceRoot, lockPath);
+		await writeNostalgiaResourceLock(resourceRoot, lockPath, "2011");
 
 		await expect(
-			checkNostalgiaResourceLock(resourceRoot, path.join(resourceRoot, "missing-lock.json")),
+			checkNostalgiaResourceLock(resourceRoot, path.join(resourceRoot, "missing-lock.json"), "2011"),
 		).rejects.toThrow("resource lock missing");
 		fs.rmSync(path.join(resourceRoot, "ygopro", "base", "cards.cdb"));
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow();
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow();
 		fs.rmSync(resourceRoot, { recursive: true, force: true });
 	});
 
 	it("rejects CDB and Lua script drift after the lock is written", async () => {
 		const resourceRoot = await buildLockFixture();
 		const lockPath = path.join(resourceRoot, "lock.json");
-		await writeNostalgiaResourceLock(resourceRoot, lockPath);
+		await writeNostalgiaResourceLock(resourceRoot, lockPath, "2011");
 
 		// 同数量、同 ID 集合但内容不同的基础数据库：卡池规模与白名单
 		// 校验不受影响，必须仍被 lock 逐字比较拒绝。
@@ -194,14 +194,14 @@ describe("NostalgiaResourceGenerator", () => {
 			path.join(resourceRoot, "ygopro", "base", "cards.cdb"),
 			Buffer.from(database.export()),
 		);
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("drift");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("drift");
 
 		fs.writeFileSync(
 			path.join(resourceRoot, "ygopro", "base", "script", "c1.lua"),
 			"-- drifted script\n",
 			"utf-8",
 		);
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("drift");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("drift");
 		fs.rmSync(resourceRoot, { recursive: true, force: true });
 	});
 
@@ -210,7 +210,7 @@ describe("NostalgiaResourceGenerator", () => {
 			tokenScript: "local t=Duel.CreateToken(tp,44330099)\n",
 		});
 		const lockPath = path.join(resourceRoot, "lock.json");
-		await expect(writeNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow(
+		await expect(writeNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow(
 			"script token references missing from base CDB: 44330099",
 		);
 		fs.rmSync(resourceRoot, { recursive: true, force: true });
@@ -219,7 +219,7 @@ describe("NostalgiaResourceGenerator", () => {
 	it("rejects base CDB tokens not referenced by any script", async () => {
 		const resourceRoot = await buildLockFixture({ tokenCardIds: [44330099] });
 		const lockPath = path.join(resourceRoot, "lock.json");
-		await expect(writeNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow(
+		await expect(writeNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow(
 			"base CDB token cards not referenced by scripts: 44330099",
 		);
 		fs.rmSync(resourceRoot, { recursive: true, force: true });
@@ -231,22 +231,22 @@ describe("NostalgiaResourceGenerator", () => {
 			tokenCardIds: [44330099],
 		});
 		const lockPath = path.join(resourceRoot, "lock.json");
-		await writeNostalgiaResourceLock(resourceRoot, lockPath);
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).resolves.toBeUndefined();
+		await writeNostalgiaResourceLock(resourceRoot, lockPath, "2011");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).resolves.toBeUndefined();
 		fs.rmSync(resourceRoot, { recursive: true, force: true });
 	});
 
 	it("rejects EDOPro trees, unknown formats, extra card pools and repo caches", async () => {
 		const resourceRoot = await buildLockFixture();
 		const lockPath = path.join(resourceRoot, "lock.json");
-		await writeNostalgiaResourceLock(resourceRoot, lockPath);
+		await writeNostalgiaResourceLock(resourceRoot, lockPath, "2011");
 
 		fs.mkdirSync(path.join(resourceRoot, "edopro"), { recursive: true });
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("edopro");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("edopro");
 		fs.rmSync(path.join(resourceRoot, "edopro"), { recursive: true, force: true });
 
 		fs.mkdirSync(path.join(resourceRoot, "ygopro", "formats", "1110"), { recursive: true });
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("1110");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("1110");
 		fs.rmSync(path.join(resourceRoot, "ygopro", "formats", "1110"), {
 			recursive: true,
 			force: true,
@@ -261,20 +261,20 @@ describe("NostalgiaResourceGenerator", () => {
 			path.join(resourceRoot, "ygopro", "base", "extra", "cards.cdb"),
 			Buffer.from(database.export()),
 		);
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("extra");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("extra");
 		fs.rmSync(path.join(resourceRoot, "ygopro", "base", "extra"), { recursive: true, force: true });
 
 		fs.mkdirSync(path.join(resourceRoot, "repositories"), { recursive: true });
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow(
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow(
 			"repositories",
 		);
 		fs.rmSync(path.join(resourceRoot, "repositories"), { recursive: true, force: true });
 
 		fs.mkdirSync(path.join(resourceRoot, "resources", "releases"), { recursive: true });
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("resources");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("resources");
 		fs.rmSync(path.join(resourceRoot, "resources"), { recursive: true, force: true });
 
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).resolves.toBeUndefined();
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).resolves.toBeUndefined();
 		fs.rmSync(resourceRoot, { recursive: true, force: true });
 	});
 
@@ -282,19 +282,19 @@ describe("NostalgiaResourceGenerator", () => {
 		const resourceRoot = await buildLockFixture();
 		const lockPath = path.join(resourceRoot, "lock.json");
 		try {
-			await writeNostalgiaResourceLock(resourceRoot, lockPath);
-			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).resolves.toBeUndefined();
+			await writeNostalgiaResourceLock(resourceRoot, lockPath, "2011");
+			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).resolves.toBeUndefined();
 
 			const goatDir = path.join(resourceRoot, "ygopro", "formats", "goat");
 			fs.writeFileSync(path.join(goatDir, "evil.txt"), "x");
-			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("evil.txt");
+			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("evil.txt");
 			fs.rmSync(path.join(goatDir, "evil.txt"));
 
 			fs.writeFileSync(path.join(goatDir, "script", "evil.txt"), "x");
-			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("evil.txt");
+			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("evil.txt");
 			fs.rmSync(path.join(goatDir, "script", "evil.txt"));
 
-			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).resolves.toBeUndefined();
+			await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).resolves.toBeUndefined();
 		} finally {
 			fs.rmSync(resourceRoot, { recursive: true, force: true });
 		}
@@ -344,17 +344,17 @@ describe("NostalgiaResourceGenerator", () => {
 	it("rejects external script trees and non-lua files anywhere in the layout", async () => {
 		const resourceRoot = await buildLockFixture();
 		const lockPath = path.join(resourceRoot, "lock.json");
-		await writeNostalgiaResourceLock(resourceRoot, lockPath);
+		await writeNostalgiaResourceLock(resourceRoot, lockPath, "2011");
 
 		fs.mkdirSync(path.join(resourceRoot, "external-scripts"), { recursive: true });
 		fs.writeFileSync(path.join(resourceRoot, "external-scripts", "evil.lua"), "evil", "utf-8");
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow(
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow(
 			"external-scripts",
 		);
 		fs.rmSync(path.join(resourceRoot, "external-scripts"), { recursive: true, force: true });
 
 		fs.writeFileSync(path.join(resourceRoot, "ygopro", "base", "script", "evil.txt"), "x", "utf-8");
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("evil.txt");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("evil.txt");
 		fs.rmSync(path.join(resourceRoot, "ygopro", "base", "script", "evil.txt"));
 
 		fs.mkdirSync(path.join(resourceRoot, "ygopro", "base", "script", "sub"), { recursive: true });
@@ -363,7 +363,7 @@ describe("NostalgiaResourceGenerator", () => {
 			"x",
 			"utf-8",
 		);
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).rejects.toThrow("sub");
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).rejects.toThrow("sub");
 		fs.rmSync(path.join(resourceRoot, "ygopro", "base", "script", "sub"), {
 			recursive: true,
 			force: true,
@@ -374,7 +374,7 @@ describe("NostalgiaResourceGenerator", () => {
 			"",
 			"utf-8",
 		);
-		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath)).resolves.toBeUndefined();
+		await expect(checkNostalgiaResourceLock(resourceRoot, lockPath, "2011")).resolves.toBeUndefined();
 		fs.rmSync(resourceRoot, { recursive: true, force: true });
 	});
 });

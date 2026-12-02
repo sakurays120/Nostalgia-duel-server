@@ -144,6 +144,7 @@ import {
 } from "ygopro-msg-encode";
 
 import { YGOProServer } from "./YGOProServer";
+import { config } from "src/config";
 
 jest.setTimeout(10_000);
 
@@ -398,6 +399,9 @@ describe("YGOProRoom · two-socket lifecycle contract", () => {
 	};
 
 	beforeEach(() => {
+		// This suite exercises the multi-format 2011 flow; the server default
+		// profile is goat, so the 2011 profile is set explicitly here.
+		config.resources.profile = "2011";
 		JoinStrategyRegistry.setStrategies([
 			new NostalgiaJoinStrategy({ getBanListHash: () => 1109 }),
 			new DefaultJoinStrategy(),
@@ -407,6 +411,7 @@ describe("YGOProRoom · two-socket lifecycle contract", () => {
 	});
 
 	afterEach(() => {
+		config.resources.profile = "goat";
 		for (const room of [...YGOProRoomList.getRooms()]) {
 			// Run the canonical teardown: it cancels any pending reconnect-grace
 			// timer AND detaches the state machine (side-decking intervals), so no

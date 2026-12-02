@@ -19,6 +19,7 @@ import { YGOProStocChat } from "ygopro-msg-encode";
 import YGOProRoomList from "../../infrastructure/YGOProRoomList";
 import { YGOProRoom } from "../../domain/YGOProRoom";
 import { JoinRejectionError } from "../../domain/errors/JoinRejectionError";
+import { config } from "src/config";
 
 // Suppress unhandled WaitingState errors in tests that don't set up full room infrastructure
 let waitingSpy: jest.SpyInstance;
@@ -99,6 +100,9 @@ describe("YGOProJoinHandler — strategy chain integration", () => {
 	let emitter: EventEmitter;
 
 	beforeEach(() => {
+		// This suite exercises the multi-format 2011 flow; the server default
+		// profile is goat, so the 2011 profile is set explicitly here.
+		config.resources.profile = "2011";
 		emitter = new EventEmitter();
 		JoinStrategyRegistry.setStrategies([
 			new NostalgiaJoinStrategy({ getBanListHash: () => 1109 }),
@@ -114,6 +118,7 @@ describe("YGOProJoinHandler — strategy chain integration", () => {
 	});
 
 	afterEach(() => {
+		config.resources.profile = "goat";
 		JoinStrategyRegistry.reset();
 		waitingSpy.mockRestore();
 		roomEmitSpy.mockRestore();

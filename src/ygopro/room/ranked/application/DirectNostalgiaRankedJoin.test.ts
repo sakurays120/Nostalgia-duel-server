@@ -79,6 +79,10 @@ describe("DirectNostalgiaRankedJoin", () => {
 	const createdUsers = new Map<string, UserProfile>();
 
 	beforeEach(() => {
+		// Most cases exercise the multi-format 2011 ranked flow; the GOAT-only
+		// cases switch the profile explicitly inside the test.
+		config.resources.profile = "2011";
+
 		// Clear room list
 		const rooms = [...YGOProRoomList.getRooms()];
 		rooms.forEach((r) => YGOProRoomList.deleteRoom(r));
@@ -128,6 +132,7 @@ describe("DirectNostalgiaRankedJoin", () => {
 	// A full ranked room arms real seating timers while it waits: detach every
 	// state machine so no timer can outlive the test that created it.
 	afterEach(() => {
+		config.resources.profile = "goat";
 		YGOProRoomList.getRooms().forEach((room) => room.disposeRoomState());
 	});
 

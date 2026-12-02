@@ -14,6 +14,9 @@ describe("YGOProResourceLoader", () => {
 		tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "nostalgia-loader-"));
 		previousResourcesDir = config.resources.dir;
 		config.resources.dir = tmpDir;
+		// The suites below exercise the multi-format 2011 layout; the server
+		// default profile is goat, so it is set explicitly here.
+		config.resources.profile = "2011";
 		for (const formatId of ["1103", "1109", "goat"]) {
 			fs.mkdirSync(path.join(tmpDir, "ygopro", "formats", formatId), { recursive: true });
 		}
@@ -22,6 +25,7 @@ describe("YGOProResourceLoader", () => {
 
 	afterEach(() => {
 		jest.restoreAllMocks();
+		config.resources.profile = "goat";
 		config.resources.dir = previousResourcesDir;
 		fs.rmSync(tmpDir, { recursive: true, force: true });
 	});

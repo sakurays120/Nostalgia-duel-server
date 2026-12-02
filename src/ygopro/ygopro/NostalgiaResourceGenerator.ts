@@ -175,7 +175,7 @@ function parseWhitelist(text: string): ValidatedWhitelist {
 export async function writeNostalgiaResourceLock(
 	resourceRoot: string,
 	lockPath: string,
-	profile: NostalgiaResourceProfile = "2011",
+	profile: NostalgiaResourceProfile = "goat",
 ): Promise<void> {
 	if (profile === "goat") await checkNostalgiaResourceBoundaries(resourceRoot, profile);
 	const lock = await buildNostalgiaResourceLock(resourceRoot, profile);
@@ -185,7 +185,7 @@ export async function writeNostalgiaResourceLock(
 export async function checkNostalgiaResourceLock(
 	resourceRoot: string,
 	lockPath: string,
-	profile: NostalgiaResourceProfile = "2011",
+	profile: NostalgiaResourceProfile = "goat",
 ): Promise<void> {
 	await checkNostalgiaResourceBoundaries(resourceRoot, profile);
 	let actual: string;
@@ -251,7 +251,7 @@ export function assertFixedPoolSizes(lock: {
  */
 export async function checkNostalgiaResourceBoundaries(
 	resourceRoot: string,
-	profile: NostalgiaResourceProfile = "2011",
+	profile: NostalgiaResourceProfile = "goat",
 ): Promise<void> {
 	const ygoproDir = path.join(resourceRoot, "ygopro");
 	const baseDir = path.join(ygoproDir, "base");

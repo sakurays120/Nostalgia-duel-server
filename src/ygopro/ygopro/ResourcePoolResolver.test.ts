@@ -27,8 +27,17 @@ describe("ResourcePoolResolver", () => {
 		fs.rmSync(tmpDir, { recursive: true, force: true });
 	});
 
-	it("derives the fixed base and all active format directories from a single resource root", () => {
+	it("defaults to the goat profile with its single format directory", () => {
 		const pools = resolvePools({ resourcesDir: tmpDir, logger });
+
+		expect(pools).toEqual({
+			base: path.join(tmpDir, "ygopro", "base"),
+			formats: { goat: path.join(tmpDir, "ygopro", "formats", "goat") },
+		});
+	});
+
+	it("derives the fixed base and all 2011 format directories from a single resource root", () => {
+		const pools = resolvePools({ resourcesDir: tmpDir, profile: "2011", logger });
 
 		expect(pools).toEqual({
 			base: path.join(tmpDir, "ygopro", "base"),
@@ -54,7 +63,7 @@ describe("ResourcePoolResolver", () => {
 		// under resources/current must be ignored by the resolver.
 		fs.mkdirSync(path.join(tmpDir, "resources", "current"), { recursive: true });
 
-		const pools = resolvePools({ resourcesDir: tmpDir, logger });
+		const pools = resolvePools({ resourcesDir: tmpDir, profile: "2011", logger });
 
 		expect(pools.base).toBe(path.join(tmpDir, "ygopro", "base"));
 		expect(pools.base).not.toContain("resources/current");
@@ -71,13 +80,13 @@ describe("ResourcePoolResolver", () => {
 	});
 
 	it("rejects any format outside the active registry", () => {
-		const pools = resolvePools({ resourcesDir: tmpDir, logger });
+		const pools = resolvePools({ resourcesDir: tmpDir, profile: "2011", logger });
 
 		expect(resolveFormatPath(pools, "goat")).toBe(path.join(tmpDir, "ygopro", "formats", "goat"));
 		expect(() => resolveFormatPath(pools, "1104")).toThrow("Unknown YGOPro format");
 		expect(() => resolveFormatPath(pools, "1110")).toThrow("Unknown YGOPro format");
 
-		const goatPools = resolvePools({ resourcesDir: tmpDir, profile: "goat", logger });
+		const goatPools = resolvePools({ resourcesDir: tmpDir, logger });
 		expect(() => resolveFormatPath(goatPools, "1103")).toThrow("Unknown YGOPro format");
 	});
 });

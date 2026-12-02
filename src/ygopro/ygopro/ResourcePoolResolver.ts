@@ -37,7 +37,7 @@ export function resolvePools(options: ResourcePoolResolverOptions): ResolvedPool
 
 export function resolveBaseDatabaseDirectory(
 	resourceRoot: string,
-	profile: NostalgiaResourceProfile = "2011",
+	profile: NostalgiaResourceProfile = "goat",
 ): string {
 	const root = path.resolve(resourceRoot);
 	const goatPath = path.join(root, "ygopro", "formats", "goat");
@@ -48,7 +48,7 @@ export function resolveBaseDatabaseDirectory(
 
 export function resolveResourceLockPath(
 	resourceRoot: string,
-	profile: NostalgiaResourceProfile = "2011",
+	profile: NostalgiaResourceProfile = "goat",
 ): string {
 	return profile === "goat"
 		? path.join(resourceRoot, "ygopro", "formats", "goat", "lock.json")

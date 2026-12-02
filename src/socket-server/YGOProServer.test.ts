@@ -32,6 +32,7 @@ import {
 } from "ygopro-msg-encode";
 
 import { YGOProServer } from "./YGOProServer";
+import { config } from "src/config";
 
 jest.setTimeout(10_000);
 
@@ -217,6 +218,9 @@ describe("YGOProServer · TCP admission contract", () => {
 	};
 
 	beforeEach(() => {
+		// This suite exercises the multi-format 2011 flow; the server default
+		// profile is goat, so the 2011 profile is set explicitly here.
+		config.resources.profile = "2011";
 		recording = new RecordingJoinStrategy(
 			new NostalgiaJoinStrategy({ getBanListHash: () => 1109 }),
 		);
@@ -227,6 +231,7 @@ describe("YGOProServer · TCP admission contract", () => {
 	});
 
 	afterEach(() => {
+		config.resources.profile = "goat";
 		for (const room of [...YGOProRoomList.getRooms()]) {
 			// Canonical teardown: cancels any reconnect-grace timer and detaches the
 			// state machine so no timer outlives the suite.

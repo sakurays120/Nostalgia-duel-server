@@ -8,7 +8,7 @@ export type NostalgiaFormatId = (typeof NOSTALGIA_FORMAT_IDS)[number] | "goat";
 const GOAT_FORMAT_IDS = Object.freeze(["goat"] as const);
 
 export function getActiveNostalgiaFormatIds(
-	profile: NostalgiaResourceProfile = "2011",
+	profile: NostalgiaResourceProfile = "goat",
 ): readonly NostalgiaFormatId[] {
 	return profile === "goat" ? GOAT_FORMAT_IDS : NOSTALGIA_FORMAT_IDS;
 }

@@ -52,12 +52,16 @@ describe("NostalgiaRankedJoinStrategy", () => {
 	const originalRanking = config.ranking.enabled;
 
 	beforeEach(() => {
+		// This suite exercises the multi-format 2011 flow; the server default
+		// profile is goat, so the 2011 profile is set explicitly here.
+		config.resources.profile = "2011";
 		config.ranking.enabled = true;
 		mockDirectJoin = { run: jest.fn().mockResolvedValue({ id: 100 }) };
 		strategy = new NostalgiaRankedJoinStrategy(mockDirectJoin as any);
 	});
 
 	afterEach(() => {
+		config.resources.profile = "goat";
 		config.ranking.enabled = originalRanking;
 	});
 

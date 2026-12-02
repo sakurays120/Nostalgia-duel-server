@@ -25,7 +25,14 @@ function makeContext(rawPass: string): JoinContext {
 }
 
 describe("NostalgiaJoinStrategy", () => {
+	beforeEach(() => {
+		// This suite exercises the multi-format 2011 flow; GOAT-only behaviour
+		// is covered by the dedicated profile case below.
+		config.resources.profile = "2011";
+	});
+
 	afterEach(() => {
+		config.resources.profile = "goat";
 		jest.restoreAllMocks();
 		for (const room of [...YGOProRoomList.getRooms()]) {
 			YGOProRoomList.deleteRoom(room);

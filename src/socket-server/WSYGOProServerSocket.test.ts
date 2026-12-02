@@ -76,6 +76,7 @@ import YGOProRoomList from "@ygopro/room/infrastructure/YGOProRoomList";
 
 import { HandshakeTicketAuthenticator } from "./HandshakeTicketAuthenticator";
 import { WSYGOProServer } from "./WSYGOProServer";
+import { config } from "src/config";
 
 jest.setTimeout(10_000);
 
@@ -262,6 +263,9 @@ describe("WSYGOProServer · real WebSocket contract", () => {
 	};
 
 	beforeEach(() => {
+		// This suite exercises the multi-format 2011 flow; the server default
+		// profile is goat, so the 2011 profile is set explicitly here.
+		config.resources.profile = "2011";
 		JoinStrategyRegistry.setStrategies([
 			new NostalgiaJoinStrategy({ getBanListHash: () => 1109 }),
 			new DefaultJoinStrategy(),
@@ -276,6 +280,7 @@ describe("WSYGOProServer · real WebSocket contract", () => {
 	});
 
 	afterEach(() => {
+		config.resources.profile = "goat";
 		for (const room of [...YGOProRoomList.getRooms()]) {
 			YGOProRoomList.deleteRoom(room);
 		}

@@ -46,7 +46,7 @@ jest.mock("node:fs", () => ({
 	readFileSync: () => lockState.text,
 }));
 jest.mock("src/config", () => ({
-	config: { resources: { dir: "/fixed/resources" } },
+	config: { resources: { dir: "/fixed/resources", profile: "2011" } },
 }));
 
 import { GetResourceVersionController } from "./GetResourceVersionController";
