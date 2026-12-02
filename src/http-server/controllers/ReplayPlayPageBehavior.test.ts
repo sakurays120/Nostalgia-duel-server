@@ -55,9 +55,16 @@ describe("ReplayPlayPageBehavior", () => {
 		}
 		expect(html).toContain('data-zone="st" data-slot="4"');
 		expect(html).toContain('data-zone="m" data-slot="4"');
-		expect(html).toContain("场地");
-		expect(html).toContain("除外区");
-		expect(html).toContain("墓地");
+		expect(html).toContain('data-hand-owner="0"');
+		expect(html).toContain('data-hand-owner="1"');
+		expect(html).toContain("slotPoint(owner, \"hand\", 0)");
+		expect(html).toContain(".card.in-hand{width:var(--hw,72px);height:var(--hh,105px)}");
+		expect(html).toContain("stageCardHtml(card, startX + i * (handW + gap), handSlot.y");
+		expect(html).toContain("对手手牌");
+		expect(html).toContain("我的手牌");
+		expect(html).toContain("#fasesCentro{display:none}");
+		expect(html).toContain("#phasecard{position:absolute;right:20px;top:calc(50% + 160px)");
+		expect(html).toContain("#phases{position:absolute;right:20px;top:50%");
 	});
 
 	it("uses local card artwork with 8-digit padded file names", () => {
@@ -126,7 +133,8 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain(".app.compact .sidebar");
 		expect(html).toContain("function applyMobileLayout()");
 		expect(html).toContain('addEventListener("orientationchange", applyMobileLayout)');
-		expect(html).toContain('board.style.setProperty("--cw"');
+		expect(html).toContain('getElementById("stage")');
+		expect(html).toContain('plane.style.transform = "rotateX(var(--tilt)) scale("');
 		expect(html).toContain("window.innerHeight <= 520");
 	});
 
