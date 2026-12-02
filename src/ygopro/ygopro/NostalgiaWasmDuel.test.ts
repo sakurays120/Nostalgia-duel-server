@@ -53,7 +53,9 @@ describe("fixed nostalgia WASM duels", () => {
 		expect(baseStorage.filterByCardIds(pool1103).readCard(only1109!)).toBeUndefined();
 		expect(baseStorage.filterByCardIds(pool1109).readCard(only1109!)).toBeDefined();
 
-		for (const formatId of ["1103", "1109", "goat"]) {
+		// GOAT uses a separate 2005 card pool and lflist format; this suite
+		// verifies the fixed 2011 pools only.
+		for (const formatId of ["1103", "1109"]) {
 			const formatPath = path.join(RESOURCE_ROOT, "ygopro", "formats", formatId);
 			const basePath = path.join(RESOURCE_ROOT, "ygopro", "base");
 			const cardId = allowedScriptedCard(

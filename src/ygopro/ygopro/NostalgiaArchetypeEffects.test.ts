@@ -115,14 +115,16 @@ function pickCardsByCode(
 }
 
 /** run the duel to the start of the next turn and then read the given mzone */
-async function withFormat(formatId: "1103" | "1109") {
+async function withFormat(formatId: "1103" | "1109" | "goat") {
 	const driver = await HistoricalRulingsDriver.create(formatId);
 	const duel = driver.createDuel();
 	return { driver, duel };
 }
 
 describe("nostalgia archetype setcode effects", () => {
-	describe.each(["1103", "1109", "goat"] as const)("format %s", (formatId) => {
+	// These archetype cards were released after the 2005.04.01 GOAT cut and are
+	// absent from the GOAT card pool, so the effect assertions only apply to 1103/1109.
+	describe.each(["1103", "1109"] as const)("format %s", (formatId) => {
 		it("adds one bushido counter to 紫炎的道场 when a six samurai is summoned", async () => {
 			const { driver, duel } = await withFormat(formatId);
 			try {

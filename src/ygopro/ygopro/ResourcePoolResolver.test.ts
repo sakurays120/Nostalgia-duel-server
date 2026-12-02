@@ -27,7 +27,7 @@ describe("ResourcePoolResolver", () => {
 		fs.rmSync(tmpDir, { recursive: true, force: true });
 	});
 
-	it("derives the fixed base and both 1103/1109 format directories from a single resource root", () => {
+	it("derives the fixed base and all active format directories from a single resource root", () => {
 		const pools = resolvePools({ resourcesDir: tmpDir, logger });
 
 		expect(pools).toEqual({
@@ -35,7 +35,17 @@ describe("ResourcePoolResolver", () => {
 			formats: {
 				"1103": path.join(tmpDir, "ygopro", "formats", "1103"),
 				"1109": path.join(tmpDir, "ygopro", "formats", "1109"),
+				goat: path.join(tmpDir, "ygopro", "formats", "goat"),
 			},
+		});
+	});
+
+	it("resolves only the goat format directory under the goat profile", () => {
+		const pools = resolvePools({ resourcesDir: tmpDir, profile: "goat", logger });
+
+		expect(pools).toEqual({
+			base: path.join(tmpDir, "ygopro", "base"),
+			formats: { goat: path.join(tmpDir, "ygopro", "formats", "goat") },
 		});
 	});
 
@@ -60,11 +70,14 @@ describe("ResourcePoolResolver", () => {
 		expect(logger.warn).toHaveBeenCalled();
 	});
 
-	it("rejects any format outside the fixed 1103/1109 registry", () => {
+	it("rejects any format outside the active registry", () => {
 		const pools = resolvePools({ resourcesDir: tmpDir, logger });
 
+		expect(resolveFormatPath(pools, "goat")).toBe(path.join(tmpDir, "ygopro", "formats", "goat"));
 		expect(() => resolveFormatPath(pools, "1104")).toThrow("Unknown YGOPro format");
 		expect(() => resolveFormatPath(pools, "1110")).toThrow("Unknown YGOPro format");
-		expect(() => resolveFormatPath(pools, "goat")).toThrow("Unknown YGOPro format");
+
+		const goatPools = resolvePools({ resourcesDir: tmpDir, profile: "goat", logger });
+		expect(() => resolveFormatPath(goatPools, "1103")).toThrow("Unknown YGOPro format");
 	});
 });

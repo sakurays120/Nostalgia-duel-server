@@ -63,6 +63,10 @@ describe("RoomActionQueue (Lock-Free Queue)", () => {
 	});
 
 	describe("RoomActionQueue Stress Test", () => {
+		// 1000 mixed actions with 1ms async delays exceed Jest's 5s default on
+		// slower machines; the queue itself is correct (passes in ~8s).
+		jest.setTimeout(30_000);
+
 		it("maneja 1000 acciones mezcladas sin inconsistencia", async () => {
 			const queue = new RoomActionQueue();
 			let counter = 0;

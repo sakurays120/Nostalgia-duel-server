@@ -46,8 +46,8 @@ describe("NostalgiaJoinStrategy", () => {
 		}
 	});
 
-	it("admits only GOAT identifiers in the GOAT profile", () => {
-		expect(() => parseNostalgiaRoomId("goat#1001")).toThrow("Unsupported nostalgia format");
+	it("admits GOAT in the default profile and restricts 1103/1109 in the GOAT profile", () => {
+		expect(parseNostalgiaRoomId("goat#1001")).toEqual({ formatId: "goat", roomId: "1001" });
 		const original = config.resources.profile;
 		try {
 			config.resources.profile = "goat";

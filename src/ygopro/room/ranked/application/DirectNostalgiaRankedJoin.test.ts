@@ -202,11 +202,11 @@ describe("DirectNostalgiaRankedJoin", () => {
 		}
 	});
 
-	it("rejects GOAT ranked entry in the 2011 profile before creating an account", async () => {
-		await expect(useCase.run(makeRequest("goat#TT", "GoatPlayer", "1234"))).rejects.toBeInstanceOf(
-			JoinRejectionError,
-		);
-		expect(mockCreate).not.toHaveBeenCalled();
+	it("accepts GOAT ranked entry in the 2011 profile", async () => {
+		const room = await useCase.run(makeRequest("goat#TT", "GoatPlayer", "1234"));
+
+		expect(room.formatId).toBe("goat");
+		expect(room.hostInfo.rule).toBe(1);
 	});
 
 	it("creates a new direct ranked waiting room for first 1103 player", async () => {

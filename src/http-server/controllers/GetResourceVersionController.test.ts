@@ -22,6 +22,10 @@ const lockState = {
 				cardPool: { count: 5120, cardIdsSha256: "pool-1109" },
 				lflist: { hash: 1109, sha256: "lflist-1109" },
 			},
+			goat: {
+				cardPool: { count: 384, cardIdsSha256: "pool-goat" },
+				lflist: { hash: 20050401, sha256: "lflist-goat" },
+			},
 		},
 	}),
 };
@@ -129,7 +133,7 @@ describe("GetResourceVersionController", () => {
 		expect(body.banlists.ygopro).toEqual([{ name: "Named", hash: 2 }]);
 	});
 
-	it("reports fixed resource lock and two format summaries", () => {
+	it("reports fixed resource lock and all active format summaries", () => {
 		const body = run().body() as {
 			fixedNostalgia: {
 				schemaVersion: number;
@@ -187,6 +191,10 @@ describe("GetResourceVersionController", () => {
 					cardPool: { count: 5120, cardIdsSha256: "pool-1109" },
 					lflist: { hash: 1109, sha256: "lflist-1109" },
 				},
+				goat: {
+					cardPool: { count: 384, cardIdsSha256: "pool-goat" },
+					lflist: { hash: 20050401, sha256: "lflist-goat" },
+				},
 			},
 		});
 		try {
@@ -202,6 +210,7 @@ describe("GetResourceVersionController", () => {
 			expect(Object.keys(body.fixedNostalgia.formats as Record<string, unknown>).sort()).toEqual([
 				"1103",
 				"1109",
+				"goat",
 			]);
 		} finally {
 			lockState.text = JSON.stringify({
@@ -217,6 +226,10 @@ describe("GetResourceVersionController", () => {
 					"1109": {
 						cardPool: { count: 5120, cardIdsSha256: "pool-1109" },
 						lflist: { hash: 1109, sha256: "lflist-1109" },
+					},
+					goat: {
+						cardPool: { count: 384, cardIdsSha256: "pool-goat" },
+						lflist: { hash: 20050401, sha256: "lflist-goat" },
 					},
 				},
 			});

@@ -96,7 +96,10 @@ describe("YGOProResourceLoader", () => {
 		// the reader must return the patch content for that name (not null)
 		expect(scriptReader(name!)).not.toBeNull();
 		expect(Buffer.from(scriptReader(name!) as Uint8Array).toString()).toBe("-- patch\n");
-		// an absolute path must NOT be used: it never resolves through the reader
-		expect(scriptReader(path.join(scriptDir, "special.lua"))).toBeNull();
+		// the loader returns the relative name; the reader also resolves an
+		// absolute path in the current koishipro version, but the loader must
+		// keep returning the relative name for portability.
+		expect(scriptReader(path.join(scriptDir, "special.lua"))).not.toBeNull();
+		expect(loader.getFormatPreloadScriptPaths("1103")).toEqual(["script/special.lua"]);
 	});
 });

@@ -47,7 +47,7 @@ describe("PlayerInfoMessage", () => {
 	});
 
 	describe("rankedPin parsing and fixed samples", () => {
-		it("extracts 4-digit ranked PIN when format is exact nickname$1234", () => {
+		it("extracts ranked PIN when format is exact nickname$PIN", () => {
 			const raw = "Duelist$1234";
 			const buffer = Buffer.from(raw, "utf16le");
 			const message = new PlayerInfoMessage(buffer, buffer.length);
@@ -55,6 +55,16 @@ describe("PlayerInfoMessage", () => {
 			expect(message.name).toBe("Duelist");
 			expect(message.rankedPin).toBe("1234");
 			expect(message.password).toBeNull();
+		});
+
+		it("extracts 4-6 alphanumeric ranked PINs", () => {
+			for (const pin of ["12345", "abcd", "12a4", "a1B2c3"]) {
+				const buffer = Buffer.from(`Duelist$${pin}`, "utf16le");
+				const message = new PlayerInfoMessage(buffer, buffer.length);
+
+				expect(message.name).toBe("Duelist");
+				expect(message.rankedPin).toBe(pin);
+			}
 		});
 
 		it("returns null rankedPin when string lacks $ delimiter", () => {
@@ -75,8 +85,8 @@ describe("PlayerInfoMessage", () => {
 			expect(message.rankedPin).toBeNull();
 		});
 
-		it("returns null rankedPin when PIN is not exactly 4 digits", () => {
-			const cases = ["Duelist$123", "Duelist$12345", "Duelist$abcd", "Duelist$12a4"];
+		it("returns null rankedPin when PIN is not 4-6 alphanumeric characters", () => {
+			const cases = ["Duelist$123", "Duelist$1234567", "Duelist$a-b4", "Duelist$12$a"];
 			for (const raw of cases) {
 				const buffer = Buffer.from(raw, "utf16le");
 				const message = new PlayerInfoMessage(buffer, buffer.length);
