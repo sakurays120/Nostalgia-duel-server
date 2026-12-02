@@ -209,10 +209,13 @@ describe("LeaderboardPage client-side scripts and behavior specification", () =>
 			expect(html1109).not.toContain("查卡器");
 		});
 
-		it("uses the gold accent colour", () => {
+		it("uses the gold accent colour and brightens on hover", () => {
 			expect(htmlGoat).toContain('class="tab-btn gold-link"');
-			expect(htmlGoat).toContain(".tab-btn.gold-link,");
+			expect(htmlGoat).toContain(".tab-btn.gold-link {");
 			expect(htmlGoat).toContain("color: var(--gold-soft);");
+			expect(htmlGoat).toContain(".tab-btn.gold-link:hover {");
+			expect(htmlGoat).toContain("color: var(--gold-bright);");
+			expect(htmlGoat).toContain("--gold-bright: #f7dd8a;");
 		});
 	});
 });

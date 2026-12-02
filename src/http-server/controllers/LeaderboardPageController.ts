@@ -21,6 +21,7 @@ export function renderLeaderboardPage(formatId: string): string {
 			--border: #30363d;
 			--gold: #d29922;
 			--gold-soft: #e3b341;
+			--gold-bright: #f7dd8a;
 			--text: #c9d1d9;
 			--text-bright: #f0f6fc;
 			--muted: #8b949e;
@@ -93,10 +94,13 @@ export function renderLeaderboardPage(formatId: string): string {
 			background: var(--primary);
 			color: #fff;
 		}
-		/* 卡片查询入口：金色强调 */
-		.tab-btn.gold-link,
-		.tab-btn.gold-link:hover {
+		/* 卡片查询入口：金色强调，悬停再提亮一档 */
+		.tab-btn.gold-link {
 			color: var(--gold-soft);
+		}
+		.tab-btn.gold-link:hover {
+			color: var(--gold-bright);
+			text-shadow: 0 0 12px rgba(245, 215, 110, 0.35);
 		}
 		main {
 			flex: 1;
