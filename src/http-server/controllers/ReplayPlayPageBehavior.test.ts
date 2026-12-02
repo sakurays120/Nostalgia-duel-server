@@ -37,44 +37,41 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).not.toContain("'<div class=\"lp\">' + p.lp + '</div>'");
 	});
 
-	it("renders the 3D stage with plane, grid and card layer", () => {
-		for (const id of ["stage", "plane", "grid", "cardLayer", "lpOpp", "lpMe", "phases", "fasesCentro", "historial", "banner", "phasecard", "prompt"]) {
+	it("renders the flat table with two mirrored field grids and a centred phase bar", () => {
+		for (const id of ["stage", "rb-table", "field-top", "field-bottom", "rb-phases", "hand-opp", "hand-mine", "rb-prompt"]) {
 			expect(html).toContain(`id="${id}"`);
 		}
-		expect(html).toContain("perspective:2400px");
-		expect(html).toContain("transform-style:preserve-3d");
-		expect(html).toContain("rotateX(var(--tilt))");
-		expect(html).toContain("transform-origin:top center");
-		expect(html).toContain("translate3d(");
-		expect(html).toContain('<link rel="stylesheet" href="/duel/replay-board.css">');
+		expect(html).toContain('class="rb-grid"');
+		expect(html).toContain("grid-template-columns: repeat(9, var(--cw));");
+		expect(html).not.toContain('id="plane"');
 	});
 
-	it("lays out both players' monster, spell/trap, field and pile slots", () => {
-		for (const owner of ["0", "1"]) {
-			for (const zone of ["deck", "extra", "gy", "banish", "m", "st", "field"]) {
-				expect(html).toContain(`data-owner="${owner}" data-zone="${zone}"`);
-			}
+	it("lays out both players' monster, spell/trap, field and pile slots on 9x2 grids", () => {
+		for (const side of ["top", "bottom"]) {
+			expect(html).toContain(`id="field-${side}"`);
 		}
-		expect(html).toContain('data-zone="st" data-slot="4"');
+		for (const zone of ["deck", "extra", "gy", "banish", "m", "st", "field"]) {
+			expect(html).toContain(`data-zone="${zone}"`);
+		}
+		// 2 halves x 2 rows x 9 cells, including the leading/trailing blank columns.
+		expect((html.match(/class="rb-slot/g) || []).length).toBe(36);
 		expect(html).toContain('data-zone="m" data-slot="4"');
-		expect(html).toContain('data-hand-owner="0"');
-		expect(html).toContain('data-hand-owner="1"');
-		expect(html).toContain("slotPoint(owner, \"hand\", 0)");
-		expect(html).toContain(".card.in-hand{width:var(--hw,72px);height:var(--hh,105px)}");
-		expect(html).toContain("stageCardHtml(card, startX + i * (handW + gap), handSlot.y");
-		expect(html).toContain("对手手牌");
-		expect(html).toContain("我的手牌");
-		expect(html).toContain("#fasesCentro{display:none}");
-		expect(html).toContain("#phasecard{position:absolute;right:20px;top:calc(50% + 160px)");
-		expect(html).toContain("#phases{position:absolute;right:20px;top:50%");
+		expect(html).toContain('data-zone="st" data-slot="4"');
+		expect(html).toContain('id="hand-opp"');
+		expect(html).toContain('id="hand-mine"');
+		// hands wrap after six cards per row
+		expect(html).toContain("grid-template-columns: repeat(6, var(--hw));");
+		expect(html).toContain('rbBindOwner("top", top)');
+		expect(html).toContain('rbBindOwner("bottom", bottom)');
+		expect(html).toContain("function renderHalf(side, player)");
 	});
 
 	it("uses local card artwork with 8-digit padded file names", () => {
 		expect(html).toContain('function localCardUrl(code) { return "/cards/card_img_full/goat/" + padCode8(code) + ".webp"; }');
 		expect(html).toContain("function padCode8(code)");
 		expect(html).toContain('.padStart(8, "0")');
-		expect(html).toContain('onerror="cimgFallback(this)"');
-		expect(html).toContain("function cimgFallback(img)");
+		expect(html).toContain('onerror="rbImgError(this)"');
+		expect(html).toContain("function rbImgError(img)");
 	});
 
 	it("renders card detail modal that opens from the stage and log thumbnails", () => {
@@ -109,12 +106,17 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain("deck: [], extra: [], grave: [], removed: [], field: null");
 	});
 
-	it("renders face-down field cards by name and hidden hands by card back", () => {
-		expect(html).toContain('if (opts.facedown) cls += " facedown"');
-		expect(html).toContain('if (opts.setcard) cls += " setcard"');
-		expect(html).toContain(".card.setcard .face.front");
-		expect(html).toContain(".card.facedown .face.front{display:none}");
-		expect(html).toContain("isFacedown(card.position)");
+	it("renders face-down cards with the shared card back and type-coloured names", () => {
+		expect(html).toContain('class="rb-back"');
+		expect(html).toContain("rb-cardname");
+		expect(html).toContain('url("/duel/card-back.jpg")');
+		expect(html).toContain("isFacedown(");
+		// six card-type colour classes: normal, effect, spell, trap, extra, ritual
+		for (const cls of ["ct-normal", "ct-effect", "ct-spell", "ct-trap", "ct-extra", "ct-ritual"]) {
+			expect(html).toContain(cls);
+		}
+		expect(html).toContain('if (t.indexOf("融合") >= 0 || t.indexOf("同调") >= 0 || t.indexOf("超量") >= 0 || t.indexOf("连接") >= 0) return "ct-extra";');
+		expect(html).toContain('if (t.indexOf("仪式") >= 0) return "ct-ritual";');
 	});
 
 	it("pauses playback while a popup is open and resumes after closing", () => {
@@ -127,16 +129,16 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain('".card-modal.open, .zone-modal.open"');
 	});
 
-	it("delegates responsive layout to the shared stylesheet", () => {
+	it("scales the table with pure CSS and keeps the landscape hint", () => {
 		expect(html).toContain('id="rotate-hint"');
 		expect(html).toContain("请横屏观看录像");
 		expect(html).toContain("@media (orientation: portrait) and (max-width: 820px)");
-		expect(html).toContain('<link rel="stylesheet" href="/duel/replay-board.css">');
+		// card size follows both viewport axes and keeps the 59:83 ratio
+		expect(html).toContain("--cw: min(9.4vw, 10.5vh, 96px);");
+		expect(html).toContain("aspect-ratio: 59 / 83;");
 		expect(html).toContain('addEventListener("resize", function () { if (data) render(); })');
 		expect(html).toContain('addEventListener("orientationchange", function () { if (data) render(); })');
 		expect(html).not.toContain("function applyMobileLayout()");
-		expect(html).not.toContain("plane.style.transform");
-		expect(html).toContain("var handW = parseFloat(csHand.getPropertyValue(\"--hw\")) || 72;");
 	});
 
 	it("appends the configurable card image version to API image URLs for card details", () => {
@@ -152,6 +154,6 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain("applyMessage");
 		expect(html).toContain("engine-select");
 		expect(html).toContain("function renderStage()");
-		expect(html).toContain("function slotPoint(");
+		expect(html).toContain("function renderHalf(side, player)");
 	});
 });
