@@ -46,8 +46,7 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain("rotateX(var(--tilt))");
 		expect(html).toContain("transform-origin:top center");
 		expect(html).toContain("translate3d(");
-		expect(html).toContain("stage.clientWidth - 28");
-		expect(html).toContain("stage.clientHeight - 28");
+		expect(html).toContain('<link rel="stylesheet" href="/duel/replay-board.css">');
 	});
 
 	it("lays out both players' monster, spell/trap, field and pile slots", () => {
@@ -128,22 +127,16 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain('".card-modal.open, .zone-modal.open"');
 	});
 
-	it("supports mobile landscape with a rotate hint and compact stage", () => {
+	it("delegates responsive layout to the shared stylesheet", () => {
 		expect(html).toContain('id="rotate-hint"');
 		expect(html).toContain("请横屏观看录像");
 		expect(html).toContain("@media (orientation: portrait) and (max-width: 820px)");
-		expect(html).toContain(".board.compact");
-		expect(html).toContain(".app.compact .sidebar");
-		expect(html).toContain("function applyMobileLayout()");
-		expect(html).toContain('addEventListener("orientationchange", applyMobileLayout)');
-		expect(html).toContain('getElementById("stage")');
-		expect(html).toContain('plane.style.transform = "rotateX(var(--tilt)) scale("');
-		expect(html).toContain(".board.compact #prompt,.board.compact #historial{display:none}");
-		expect(html).toContain(".board.compact{--cw:84px;--ch:104px;--colw:132px;--gap:4px;--hw:50px;--hh:70px");
-		expect(html).toContain(".board.compact .slot.hand-zone{height:70px}");
+		expect(html).toContain('<link rel="stylesheet" href="/duel/replay-board.css">');
+		expect(html).toContain('addEventListener("resize", function () { if (data) render(); })');
+		expect(html).toContain('addEventListener("orientationchange", function () { if (data) render(); })');
+		expect(html).not.toContain("function applyMobileLayout()");
+		expect(html).not.toContain("plane.style.transform");
 		expect(html).toContain("var handW = parseFloat(csHand.getPropertyValue(\"--hw\")) || 72;");
-		expect(html).toContain("requestAnimationFrame(function () { if (data) render(); });");
-		expect(html).toContain("window.innerHeight <= 520");
 	});
 
 	it("appends the configurable card image version to API image URLs for card details", () => {

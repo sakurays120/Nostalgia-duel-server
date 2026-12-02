@@ -234,6 +234,7 @@ html,body{height:100svh;height:100dvh}
 .board.compact .win-banner { font-size: 13px; padding: 10px 16px; }
 /* 弹窗在横屏小屏下更紧凑 */
 </style>
+<link rel="stylesheet" href="/duel/replay-board.css">
 </head>
 <body>
 <div class="app">
@@ -328,28 +329,9 @@ var urlParams = new URLSearchParams(location.search);
 var ENGINE = urlParams.get("engine") || "";
 var API_URL = "/api/replays/" + encodeURIComponent(FORMAT) + "/" + encodeURIComponent(REPLAY_ID) + "/playback";
 if (ENGINE) { API_URL += "?engine=" + encodeURIComponent(ENGINE); }
-/* 移动端横屏适配：小屏时按可用高度动态缩放整块场地。 */
-function applyMobileLayout() {
-  var app = document.querySelector(".app");
-  var stage = document.getElementById("stage");
-  var plane = document.getElementById("plane");
-  var landscape = window.innerWidth > window.innerHeight;
-  var compact = landscape && window.innerHeight <= 520;
-  if (app) app.classList.toggle("compact", compact);
-  if (stage) stage.classList.toggle("compact", compact);
-  if (!plane || !stage) return;
-  // 桌面和手机都按牌桌可用区域等比缩放，确保底部手牌留在视口内。
-  var availW = Math.max(320, stage.clientWidth - 28);
-  var availH = Math.max(220, stage.clientHeight - 28);
-  var naturalH = plane.offsetHeight || 900;
-  var naturalW = plane.offsetWidth || 1600;
-  var scale = Math.max(0.3, Math.min(1, availW / naturalW, availH / naturalH));
-  plane.style.transform = "rotateX(var(--tilt)) scale(" + scale.toFixed(3) + ")";
-  requestAnimationFrame(function () { if (data) render(); });
-}
-applyMobileLayout();
-window.addEventListener("resize", applyMobileLayout);
-window.addEventListener("orientationchange", applyMobileLayout);
+/* 布局由 replay-board.css 的媒体查询控制；JS 只负责在尺寸变化后重算手牌坐标。 */
+window.addEventListener("resize", function () { if (data) render(); });
+window.addEventListener("orientationchange", function () { if (data) render(); });
 document.getElementById("btn-exit").onclick = function () { location.href = "/leaderboards/" + encodeURIComponent(FORMAT) + "?tab=replays"; };
 
 (function initEnginePicker() {
