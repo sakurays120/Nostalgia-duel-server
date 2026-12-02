@@ -70,8 +70,22 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain('function localCardUrl(code) { return "/cards/card_img_full/goat/" + padCode8(code) + ".webp"; }');
 		expect(html).toContain("function padCode8(code)");
 		expect(html).toContain('.padStart(8, "0")');
+		// The regex must survive the template literal: a bare "\d" would be
+		// emitted as "d" and padding (hence every image URL) would break.
+		expect(html).toContain("/^\\d{1,8}$/");
+		expect(html).not.toContain("/^d{1,8}$/");
 		expect(html).toContain('onerror="rbImgError(this)"');
 		expect(html).toContain("function rbImgError(img)");
+	});
+
+	it("serves every card image from the local goat directory", () => {
+		// Board cards, zone thumbnails and log thumbnails share one URL builder…
+		expect(html).toContain('var img = node.tagName === "IMG" ? node : node.querySelector("img");');
+		expect(html).toContain("if (img && !img.getAttribute(\"src\")) img.src = localCardUrl(code);");
+		// …and the metadata API never overrides the artwork.
+		expect(html).not.toContain("img.src = info.image");
+		expect(html).toContain('escapeAttr(localCardUrl(code))');
+		expect(html).toContain("function detailImgFallback(img)");
 	});
 
 	it("renders card detail modal that opens from the stage and log thumbnails", () => {

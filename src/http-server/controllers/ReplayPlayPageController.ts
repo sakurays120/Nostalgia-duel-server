@@ -444,7 +444,7 @@ function freshState() {
   return { players: players, turn: 0, turnPlayer: 0, phase: 0, winner: null, winType: null, recent: "" };
 }
 function cname(code) { if (!code) return "?"; return cardNames[String(code)] || ("#" + code); }
-function padCode8(code) { var s = String(code || ""); return /^\d{1,8}$/.test(s) ? s.padStart(8, "0") : s; }
+function padCode8(code) { var s = String(code || ""); return /^\\d{1,8}$/.test(s) ? s.padStart(8, "0") : s; }
 function isFacedown(pos) { return pos === 2 || pos === 8 || pos === 10; }
 function posText(pos) { if (pos === 1) return "表侧攻击"; if (pos === 4) return "表侧守备"; if (pos === 2) return "里侧攻击"; if (pos === 8) return "里侧守备"; return ""; }
 
@@ -688,6 +688,13 @@ function rbImgError(img) {
   if (card) card.classList.add("rb-imgfail");
 }
 function thumbFallback(img) { img.style.display = "none"; }
+/* Missing local artwork in the detail popup degrades to a text placeholder. */
+function detailImgFallback(img) {
+  var ph = document.createElement("div");
+  ph.className = "cm-img-ph";
+  ph.textContent = img.getAttribute("alt") || "（暂无卡图）";
+  if (img.parentNode) img.parentNode.replaceChild(ph, img);
+}
 function cardUrl(code) {
   return "/api/cards/" + encodeURIComponent(FORMAT) + "/" + encodeURIComponent(code || 0) + "/image?v=" + encodeURIComponent(CARD_IMG_VERSION);
 }
@@ -731,25 +738,29 @@ function cardTypeClass(typeText) {
   }
   return "";
 }
-/* Hydrate every rendered card: type colour class, authoritative name and image. */
+/* Hydrate every rendered card: all artwork comes from the local
+   /cards/card_img_full/goat set, the API is only asked for card metadata
+   (name, type, stats) that drives colours and labels. */
 function hydrateCardImages() {
-  var cards = document.querySelectorAll(".rb-card[data-card-code]:not([data-hydrated])");
-  for (var i = 0; i < cards.length; i++) {
-    (function (cardEl) {
-      var code = cardEl.getAttribute("data-card-code");
-      cardEl.setAttribute("data-hydrated", "1");
+  var nodes = document.querySelectorAll("[data-card-code]:not([data-hydrated])");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      var code = node.getAttribute("data-card-code");
+      node.setAttribute("data-hydrated", "1");
+      // Board cards, zone thumbnails and log thumbnails all use the same
+      // local goat artwork; the element may be the <img> itself.
+      var img = node.tagName === "IMG" ? node : node.querySelector("img");
+      if (img && !img.getAttribute("src")) img.src = localCardUrl(code);
       loadCard(code).then(function (info) {
-        if (!cardEl.isConnected) return;
-        if (info && info.card) {
+        if (!node.isConnected || !info || !info.card) return;
+        if (node.classList && node.classList.contains("rb-card")) {
           var tc = cardTypeClass(info.card.typeText);
-          if (tc) cardEl.classList.add(tc);
-          var label = cardEl.querySelector(".rb-cardname");
-          if (label && info.card.name) label.textContent = info.card.name;
+          if (tc) node.classList.add(tc);
         }
-        var img = cardEl.querySelector("img.rb-img");
-        if (img && info && info.image) img.src = info.image;
+        var label = node.querySelector ? node.querySelector(".rb-cardname") : null;
+        if (label && info.card.name) label.textContent = info.card.name;
       });
-    })(cards[i]);
+    })(nodes[i]);
   }
 }
 /* ---------- 卡牌详情弹窗 ---------- */
@@ -757,10 +768,8 @@ function escapeAttr(s) { return escapeHtml(s); }
 function renderCardDetail(code, info) {
   var card = (info && info.card) || {};
   var name = card.name || cname(code);
-  var image = info && info.image;
-  var imgHtml = image
-    ? '<img class="cm-img" src="' + image + '" alt="' + escapeAttr(name) + '">'
-    : '<div class="cm-img-ph">' + escapeHtml(name) + '<br>（暂无卡图）</div>';
+  // Detail artwork also comes from the local goat card image set.
+  var imgHtml = '<img class="cm-img" src="' + escapeAttr(localCardUrl(code)) + '" alt="' + escapeAttr(name) + '" onerror="detailImgFallback(this)">';
   var tags = "";
   if (card.typeText) tags += '<span class="cm-tag">' + escapeHtml(card.typeText) + '</span>';
   if (card.level) tags += '<span class="cm-tag">★ ' + card.level + '</span>';
