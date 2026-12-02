@@ -121,15 +121,13 @@ html,body{height:100svh;height:100dvh}
 .pfase{font-size:10px;letter-spacing:.12em;color:#8aa4c8}
 .ptitle{font-size:14px;font-weight:700;color:#f0e6d0;margin:4px 0}
 .pnote{font-size:10px;color:#7d94b5;line-height:1.5}
-#controles{position:absolute;right:20px;bottom:150px;z-index:40;display:flex;flex-direction:column;gap:8px;width:250px}
-#controles button{padding:8px;border:1px solid var(--edge);background:rgba(14,22,40,.9);color:#dce6f5;cursor:pointer;font-family:inherit;font-size:12px}
 #loader{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#8b93a7;font-size:14px}
 .board.compact{--cw:56px;--ch:82px;--colw:84px;--gap:4px;padding-top:2px}
 .app.compact .sidebar{width:128px}
 .app.compact .phase{font-size:8px;padding:2px 0}
 .app.compact .ctrl-grid button,.app.compact .ctrl-grid select{font-size:9px;padding:3px 1px}
 .app.compact .loglist{font-size:9px}
-.board.compact #prompt,.board.compact #controles,.board.compact #historial{display:none}
+.board.compact #prompt,.board.compact #historial{display:none}
 .board.compact #phases{right:8px;top:8px;transform:none;gap:3px}
 .board.compact .ph{padding:4px 8px;font-size:9px;min-width:56px}
 .board.compact .lp{padding:4px 8px}
@@ -300,7 +298,6 @@ html,body{height:100svh;height:100dvh}
     <div id="banner"></div>
     <div id="phasecard"><div class="pcmain"></div></div>
     <div id="prompt"><div class="pfase">阶段</div><div class="ptitle">录像回放</div><div class="pnote">点击卡牌查看详情 · 点击角标查看区域列表</div></div>
-    <div id="controles"><button id="btn-stage-play">▶ 播放</button><button id="btn-stage-step">单步 ▶</button></div>
     <div class="win-banner" id="winbanner"></div>
   </main>
 </div>
@@ -1149,18 +1146,14 @@ function pause() {
   playing = false;
   if (timer) { clearInterval(timer); timer = null; }
   document.getElementById("btn-play").textContent = "▶ 继续播放";
-  var sp = document.getElementById("btn-stage-play"); if (sp) sp.textContent = "▶ 播放";
 }
 function play() {
   playing = true;
   document.getElementById("btn-play").textContent = "⏸ 暂停";
-  var sp2 = document.getElementById("btn-stage-play"); if (sp2) sp2.textContent = "⏸ 暂停";
   var interval = parseInt(document.getElementById("speed").value, 10);
   timer = setInterval(function () { if (playing) nextStep(); }, interval);
 }
 document.getElementById("btn-play").onclick = function () { playing ? pause() : play(); };
-document.getElementById("btn-stage-play").onclick = function () { playing ? pause() : play(); };
-document.getElementById("btn-stage-step").onclick = function () { pause(); nextStep(); };
 document.getElementById("btn-step").onclick = function () { pause(); nextStep(); };
 document.getElementById("btn-restart").onclick = function () { pause(); seekTo(-1); };
 document.getElementById("speed").onchange = function () { if (playing) { pause(); play(); } };

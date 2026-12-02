@@ -25,8 +25,6 @@ describe("ReplayPlayPageBehavior", () => {
 		]) {
 			expect(html).toContain(`id="${id}"`);
 		}
-		expect(html).toContain('id="btn-stage-play"');
-		expect(html).toContain('id="btn-stage-step"');
 	});
 
 	it("renders the left control panel with player info and jump-to-turn input", () => {
@@ -38,7 +36,7 @@ describe("ReplayPlayPageBehavior", () => {
 	});
 
 	it("renders the 3D stage with plane, grid and card layer", () => {
-		for (const id of ["stage", "plane", "grid", "cardLayer", "lpOpp", "lpMe", "phases", "fasesCentro", "historial", "banner", "phasecard", "prompt", "controles"]) {
+		for (const id of ["stage", "plane", "grid", "cardLayer", "lpOpp", "lpMe", "phases", "fasesCentro", "historial", "banner", "phasecard", "prompt"]) {
 			expect(html).toContain(`id="${id}"`);
 		}
 		expect(html).toContain("perspective:2400px");
@@ -138,7 +136,7 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain('addEventListener("orientationchange", applyMobileLayout)');
 		expect(html).toContain('getElementById("stage")');
 		expect(html).toContain('plane.style.transform = "rotateX(var(--tilt)) scale("');
-		expect(html).toContain(".board.compact #prompt,.board.compact #controles,.board.compact #historial{display:none}");
+		expect(html).toContain(".board.compact #prompt,.board.compact #historial{display:none}");
 		expect(html).toContain("window.innerHeight <= 520");
 	});
 
