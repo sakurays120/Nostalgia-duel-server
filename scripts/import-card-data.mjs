@@ -5,7 +5,12 @@
  * cards/cards_data/goat/<8 位卡号>.json 补齐中文卡名（card_name_cn）与
  * 中文效果文本（desc_cn），其余中文列留空等待后续翻译。
  *
+ * 同一卡号可能在源数据中重复出现（同卡不同 id，FAQ/判例分散在不同行），
+ * 导入时按 card_id 合并：保留首行，缺失的效果/介绍/FAQ/判例/问答从其它
+ * 同卡行补齐。
+ *
  * 用法：npm run import:card-data
+ *       node --env-file=.env scripts/import-card-data.mjs --dry-run   # 只校验，不连库
  * 前置：npm run migration:run:prod（表由迁移创建）
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -69,6 +74,37 @@ function readLocalCard(cardId) {
 	}
 }
 
+const TEXT_FIELDS = ["desc", "intro", "faq", "rulings", "qas"];
+
+function hasText(value) {
+	return typeof value === "string" && value.trim() !== "";
+}
+
+/**
+ * 源数据里同一卡号可能出现多行（不同 id），按 card_id 合并：
+ * 以首行为基准，空字段用同卡的其它行补齐，避免违反 (format, card_id) 唯一键。
+ */
+function mergeDuplicateCards(rows) {
+	const byCardId = new Map();
+	let merged = 0;
+
+	for (const row of rows) {
+		const previous = byCardId.get(row.card_id);
+		if (!previous) {
+			byCardId.set(row.card_id, { ...row });
+			continue;
+		}
+		merged += 1;
+		for (const field of TEXT_FIELDS) {
+			if (!hasText(previous[field]) && hasText(row[field])) {
+				previous[field] = row[field];
+			}
+		}
+	}
+
+	return { rows: [...byCardId.values()], merged };
+}
+
 function stripDescriptionPrefix(text) {
 	return String(text ?? "")
 		.replace(/^描述[：:]\s*/, "")
@@ -121,9 +157,20 @@ async function main() {
 		throw new Error(`data file not found: ${DATA_FILE}`);
 	}
 
-	const rows = JSON.parse(readFileSync(DATA_FILE, "utf-8"));
-	if (!Array.isArray(rows) || rows.length === 0) {
+	const rawRows = JSON.parse(readFileSync(DATA_FILE, "utf-8"));
+	if (!Array.isArray(rawRows) || rawRows.length === 0) {
 		throw new Error("data file is empty");
+	}
+
+	const { rows, merged } = mergeDuplicateCards(rawRows);
+	console.log(
+		`源数据 ${rawRows.length} 行，合并重复卡号 ${merged} 行，待导入 ${rows.length} 张（${RAW_FORMAT}）`,
+	);
+
+	if (process.argv.includes("--dry-run")) {
+		const sample = rows[0];
+		console.log("dry-run 通过，未写入数据库。首条:", sample.card_id, sample.card_name_en);
+		return;
 	}
 
 	const client = new Client({
@@ -146,7 +193,6 @@ async function main() {
 		}
 
 		const prepared = rows.map(toRow);
-		console.log(`准备导入 ${prepared.length} 条 ${RAW_FORMAT} 卡牌资料`);
 		await client.query("BEGIN");
 		await client.query(`TRUNCATE TABLE "${TABLE}"`);
 
