@@ -32,7 +32,9 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain('id="duel-meta"');
 		expect(html).toContain('id="jump-input"');
 		expect(html).toContain("跳到回合");
-		expect(html).toContain("操作记录");
+		expect(html).toContain("function renderPlayerInfos()");
+		expect(html).toContain("'<div class=\"hc\">手牌 ' + p.hand.length + '</div></div>'");
+		expect(html).not.toContain("'<div class=\"lp\">' + p.lp + '</div>'");
 	});
 
 	it("renders the 3D stage with plane, grid and card layer", () => {
@@ -137,6 +139,10 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain('getElementById("stage")');
 		expect(html).toContain('plane.style.transform = "rotateX(var(--tilt)) scale("');
 		expect(html).toContain(".board.compact #prompt,.board.compact #historial{display:none}");
+		expect(html).toContain(".board.compact{--cw:84px;--ch:104px;--colw:132px;--gap:4px;--hw:50px;--hh:70px");
+		expect(html).toContain(".board.compact .slot.hand-zone{height:70px}");
+		expect(html).toContain("var handW = parseFloat(csHand.getPropertyValue(\"--hw\")) || 72;");
+		expect(html).toContain("requestAnimationFrame(function () { if (data) render(); });");
 		expect(html).toContain("window.innerHeight <= 520");
 	});
 

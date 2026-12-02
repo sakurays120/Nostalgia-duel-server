@@ -58,7 +58,7 @@ body { background: #090c12; color: #d8dee9; font-family: "Microsoft YaHei", "Pin
 
 
 /* ---------- 3D 牌桌 ---------- */
-:root{--cw:112px;--ch:163px;--colw:168px;--gap:8px;--tilt:11deg;--gold:#d8b45c;--blue:#4ea8ff;--edge:rgba(120,160,220,.22);--ease:cubic-bezier(.22,.9,.28,1)}
+:root{--cw:112px;--ch:163px;--colw:168px;--gap:8px;--tilt:11deg;--hw:72px;--hh:105px;--gold:#d8b45c;--blue:#4ea8ff;--edge:rgba(120,160,220,.22);--ease:cubic-bezier(.22,.9,.28,1)}
 html,body{height:100svh;height:100dvh}
 #stage{flex:1;position:relative;perspective:2400px;perspective-origin:50% 40%;display:flex;align-items:flex-start;justify-content:center;min-width:0;padding-top:10px;overflow:hidden;background:radial-gradient(1200px 800px at 50% 40%,#16203a 0%,#0b1020 60%,#05070d 100%)}
 #plane{position:relative;transform:rotateX(var(--tilt));transform-origin:top center;transform-style:preserve-3d}
@@ -122,7 +122,8 @@ html,body{height:100svh;height:100dvh}
 .ptitle{font-size:14px;font-weight:700;color:#f0e6d0;margin:4px 0}
 .pnote{font-size:10px;color:#7d94b5;line-height:1.5}
 #loader{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#8b93a7;font-size:14px}
-.board.compact{--cw:56px;--ch:82px;--colw:84px;--gap:4px;padding-top:2px}
+.board.compact{--cw:84px;--ch:104px;--colw:132px;--gap:4px;--hw:50px;--hh:70px;padding-top:2px}
+.board.compact .slot.hand-zone{height:70px}
 .app.compact .sidebar{width:128px}
 .app.compact .phase{font-size:8px;padding:2px 0}
 .app.compact .ctrl-grid button,.app.compact .ctrl-grid select{font-size:9px;padding:3px 1px}
@@ -344,6 +345,7 @@ function applyMobileLayout() {
   var naturalW = plane.offsetWidth || 1600;
   var scale = Math.max(0.3, Math.min(1, availW / naturalW, availH / naturalH));
   plane.style.transform = "rotateX(var(--tilt)) scale(" + scale.toFixed(3) + ")";
+  requestAnimationFrame(function () { if (data) render(); });
 }
 applyMobileLayout();
 window.addEventListener("resize", applyMobileLayout);
@@ -897,7 +899,6 @@ function renderPlayerInfos() {
     var isTurn = state.turnPlayer === i;
     return '<div class="pinfo' + (isTurn ? " turn" : "") + '">' +
       '<div class="nm">' + escapeHtml(data.playerNames[i]) + '</div>' +
-      '<div class="lp">' + p.lp + '</div>' +
       '<div class="hc">手牌 ' + p.hand.length + '</div></div>';
   }).join("");
 }
@@ -951,7 +952,9 @@ function slotPoint(owner, zone, seq) {
   if (zone === "hand") {
     var handZone = document.querySelector('#grid .slot.hand-zone[data-hand-owner="' + owner + '"]');
     if (!handZone) return { x: 0, y: 0, w: 112, h: 163 };
-    return { x: handZone.offsetLeft + 18, y: handZone.offsetTop + (handZone.offsetHeight - 105) / 2, w: handZone.offsetWidth - 36, h: 105 };
+    var cs = getComputedStyle(document.getElementById("stage"));
+    var hh = parseFloat(cs.getPropertyValue("--hh")) || 105;
+    return { x: handZone.offsetLeft + 18, y: handZone.offsetTop + (handZone.offsetHeight - hh) / 2, w: handZone.offsetWidth - 36, h: hh };
   }
   var slot = document.querySelector('#grid .slot[data-owner="' + owner + '"][data-zone="' + zone + '"][data-slot="' + seq + '"]');
   if (!slot) return { x: 0, y: 0, w: 112, h: 163 };
@@ -964,6 +967,10 @@ function updatePileCount(owner, zone, count) {
   var badge = slot.querySelector(".pile-n");
   if (!badge) { badge = document.createElement("span"); badge.className = "pile-n"; slot.appendChild(badge); }
   badge.textContent = count;
+}
+function compactHandGap(cs) {
+  var gap = parseFloat(cs.getPropertyValue("--gap")) || 8;
+  return Math.max(2, Math.round(gap * 0.6));
 }
 function renderStage() {
   var top = viewFlipped ? 0 : 1;
@@ -1006,8 +1013,9 @@ function renderStage() {
     stack(owner, "banish", p.removed.map(function (c) { return { code: c }; }), false);
     // 手牌独占上下两行，避免与怪兽/魔陷区重叠
     var handSlot = slotPoint(owner, "hand", 0);
-    var handW = 72;
-    var gap = 5;
+    var csHand = getComputedStyle(document.getElementById("stage"));
+    var handW = parseFloat(csHand.getPropertyValue("--hw")) || 72;
+    var gap = compactHandGap(csHand);
     var totalW = p.hand.length * (handW + gap);
     var startX = handSlot.x + Math.max(0, (handSlot.w - totalW) / 2);
     p.hand.forEach(function (card, i) {
