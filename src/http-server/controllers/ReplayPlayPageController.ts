@@ -61,7 +61,7 @@ body { background: #090c12; color: #d8dee9; font-family: "Microsoft YaHei", "Pin
 :root{--cw:112px;--ch:163px;--colw:168px;--gap:8px;--tilt:11deg;--gold:#d8b45c;--blue:#4ea8ff;--edge:rgba(120,160,220,.22);--ease:cubic-bezier(.22,.9,.28,1)}
 html,body{height:100svh;height:100dvh}
 #stage{flex:1;position:relative;perspective:2400px;perspective-origin:50% 40%;display:flex;align-items:flex-start;justify-content:center;min-width:0;padding-top:10px;overflow:hidden;background:radial-gradient(1200px 800px at 50% 40%,#16203a 0%,#0b1020 60%,#05070d 100%)}
-#plane{position:relative;transform:rotateX(var(--tilt));transform-style:preserve-3d}
+#plane{position:relative;transform:rotateX(var(--tilt));transform-origin:top center;transform-style:preserve-3d}
 #grid{display:grid;grid-template-columns:repeat(9,var(--colw));justify-items:center;gap:var(--gap);padding:18px;border-radius:2px;background:linear-gradient(180deg,rgba(20,32,56,.5),rgba(8,12,24,.72));border:1px solid var(--edge);box-shadow:0 50px 110px rgba(0,0,0,.75),inset 0 0 80px rgba(40,80,140,.16)}
 #grid .divider{grid-column:1/-1;height:2px;margin:7px 0;background:linear-gradient(90deg,transparent,rgba(216,180,92,.55),rgba(78,168,255,.5),rgba(216,180,92,.55),transparent)}
 .slot{width:var(--cw);height:var(--ch);border:1px solid rgba(120,160,220,.3);border-radius:3px;background:linear-gradient(160deg,rgba(60,95,150,.14),rgba(10,18,34,.5));position:relative;transition:.2s var(--ease)}
@@ -129,10 +129,13 @@ html,body{height:100svh;height:100dvh}
 .app.compact .phase{font-size:8px;padding:2px 0}
 .app.compact .ctrl-grid button,.app.compact .ctrl-grid select{font-size:9px;padding:3px 1px}
 .app.compact .loglist{font-size:9px}
-.board.compact .lp{padding:4px 8px}.board.compact .lp .val{font-size:16px}
-.board.compact #prompt,.board.compact #controles{width:150px;bottom:8px;right:8px}
-.board.compact #controles{bottom:96px}
-.board.compact .fbname{font-size:7px}.board.compact .fc{padding:2px 5px;font-size:7px}
+.board.compact #prompt,.board.compact #controles,.board.compact #historial{display:none}
+.board.compact #phases{right:8px;top:8px;transform:none;gap:3px}
+.board.compact .ph{padding:4px 8px;font-size:9px;min-width:56px}
+.board.compact .lp{padding:4px 8px}
+.board.compact .lp .val{font-size:16px}
+.board.compact .fbname{font-size:7px}
+.board.compact .fc{padding:2px 5px;font-size:7px}
 @media (orientation: landscape) and (max-height:520px){.card-modal{padding:8px}.cm-panel{width:min(560px,94vw);max-height:94vh;padding:10px}.cm-img,.cm-img-ph{width:100px;height:140px}}
 /* ---------- 卡牌详情弹窗 ---------- */
 .card-modal { position: fixed; inset: 0; background: rgba(3,6,12,.82); z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; }
@@ -336,15 +339,10 @@ function applyMobileLayout() {
   var compact = landscape && window.innerHeight <= 520;
   if (app) app.classList.toggle("compact", compact);
   if (stage) stage.classList.toggle("compact", compact);
-  if (!plane) return;
-  if (!compact) {
-    plane.style.transform = "rotateX(var(--tilt))";
-    return;
-  }
-  // 横屏手机：整块牌桌等比缩放，不改内部坐标，避免手牌与场地再次错位。
-  var sidebarW = app ? Math.round(app.querySelector(".sidebar").getBoundingClientRect().width) : 0;
-  var availW = Math.max(320, window.innerWidth - sidebarW - 16);
-  var availH = Math.max(220, window.innerHeight - 16);
+  if (!plane || !stage) return;
+  // 桌面和手机都按牌桌可用区域等比缩放，确保底部手牌留在视口内。
+  var availW = Math.max(320, stage.clientWidth - 28);
+  var availH = Math.max(220, stage.clientHeight - 28);
   var naturalH = plane.offsetHeight || 900;
   var naturalW = plane.offsetWidth || 1600;
   var scale = Math.max(0.3, Math.min(1, availW / naturalW, availH / naturalH));

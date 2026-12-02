@@ -44,7 +44,10 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain("perspective:2400px");
 		expect(html).toContain("transform-style:preserve-3d");
 		expect(html).toContain("rotateX(var(--tilt))");
+		expect(html).toContain("transform-origin:top center");
 		expect(html).toContain("translate3d(");
+		expect(html).toContain("stage.clientWidth - 28");
+		expect(html).toContain("stage.clientHeight - 28");
 	});
 
 	it("lays out both players' monster, spell/trap, field and pile slots", () => {
@@ -135,6 +138,7 @@ describe("ReplayPlayPageBehavior", () => {
 		expect(html).toContain('addEventListener("orientationchange", applyMobileLayout)');
 		expect(html).toContain('getElementById("stage")');
 		expect(html).toContain('plane.style.transform = "rotateX(var(--tilt)) scale("');
+		expect(html).toContain(".board.compact #prompt,.board.compact #controles,.board.compact #historial{display:none}");
 		expect(html).toContain("window.innerHeight <= 520");
 	});
 
