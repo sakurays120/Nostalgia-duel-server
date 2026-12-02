@@ -906,13 +906,6 @@ function renderZone(player, loc, seqOrder, badgeValue, badgeAtStart, badgeZone, 
   var spacer = '<div></div>';
   return badgeAtStart ? badge + cells + spacer : spacer + cells + badge;
 }
-function renderHand(player) {
-  var p = state.players[player];
-  var hide = !showBothHands && player !== 0;
-  var html = "";
-  p.hand.forEach(function (c) { html += cardHtml(c, hide); });
-  return html;
-}
 function setBadge(id, value) {
   var el = document.getElementById(id);
   if (!el) return;
@@ -987,7 +980,7 @@ function rbPile(side, player, zone, cards, count, faceDown) {
   if (!slot) return;
   var total = typeof count === "number" ? count : cards.length;
   if (cards.length) {
-    slot.innerHTML = rbCardHtml({ code: cards[cards.length - 1] }, player, zone, { facedown: faceDown });
+    slot.innerHTML = rbCardHtml({ code: handCode(cards[cards.length - 1]) }, player, zone, { facedown: faceDown });
     slot.classList.add("rb-has");
   }
   if (total > 0) {
@@ -1011,6 +1004,9 @@ function renderHalf(side, player) {
   rbPile(side, player, "gy", p.grave || [], p.graveCount, false);
   rbPile(side, player, "banish", p.removed || [], p.removedCount, false);
 }
+function handCode(item) {
+  return item && typeof item === "object" ? item.code : item;
+}
 function renderHand(which, player) {
   var box = document.getElementById("hand-" + which);
   if (!box) return;
@@ -1018,7 +1014,9 @@ function renderHand(which, player) {
   var hide = !showBothHands && player !== 0;
   var html = "";
   for (var i = 0; i < p.hand.length; i++) {
-    html += rbCardHtml({ code: p.hand[i] }, player, "hand", { facedown: hide });
+    var item = p.hand[i];
+    var position = item && typeof item === "object" ? item.position : undefined;
+    html += rbCardHtml({ code: handCode(item), position: position }, player, "hand", { facedown: hide || isFacedown(position) });
   }
   box.innerHTML = html;
 }
