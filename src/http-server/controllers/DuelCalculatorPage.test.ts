@@ -57,8 +57,9 @@ describe("DuelCalculatorPageController", () => {
 describe("calculator.html", () => {
 	const html = readFileSync(CALCULATOR, "utf-8");
 
-	it("stays under the 10KB budget", () => {
-		expect(statSync(CALCULATOR).size).toBeLessThanOrEqual(10 * 1024);
+	it("stays under the 20KB budget", () => {
+		// 15 款科技背景（3 主题 × 5）全部内联为纯 CSS 渐变，仍保持单文件离线可用
+		expect(statSync(CALCULATOR).size).toBeLessThanOrEqual(20 * 1024);
 	});
 
 	it("is a single self-contained file with no external resources", () => {
@@ -81,6 +82,20 @@ describe("calculator.html", () => {
 		expect(html).toContain('[data-t=k]');
 		expect(html).toContain('[data-t=s]');
 		expect(html).toContain("data-flip");
+	});
+
+	it("ships five technology backgrounds per theme", () => {
+		for (const theme of ["d", "k", "s"]) {
+			for (let variant = 1; variant <= 5; variant++) {
+				expect(html).toContain(`[data-bg=${theme}${variant}]`);
+			}
+		}
+	});
+
+	it("lays out three columns on landscape phones and tablets", () => {
+		expect(html).toContain("orientation:landscape");
+		expect(html).toContain("max-height:620px");
+		expect(html).toContain("screen.orientation.lock");
 	});
 
 	it("persists the duel in localStorage and synthesises audio at runtime", () => {
