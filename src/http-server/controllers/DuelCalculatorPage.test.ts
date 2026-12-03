@@ -64,7 +64,9 @@ describe("calculator.html", () => {
 
 	it("is a single self-contained file with no external resources", () => {
 		expect(html).not.toMatch(/<(script|link)[^>]+(src|href)=/i);
-		expect(html).not.toContain("http://");
+		// 唯一外链是查卡器 API 基址；其余资源仍全部内联
+		expect(html).toContain("http://175.178.246.210:7922");
+		expect(html.match(/http:\/\//g)).toHaveLength(1);
 		expect(html).not.toContain("https://");
 		// 卡背只允许用 CSS/SVG 绘制，不引用图片文件
 		expect(html).not.toMatch(/url\(/);
@@ -76,10 +78,14 @@ describe("calculator.html", () => {
 		expect(html).toContain("fmt:'goat'");
 		expect(html).toContain('<button id="cq">卡片查询</button>');
 		expect(html).toContain("S.fmt==='goat'?'':'none'");
-		expect(html).toContain("fetch('/api/card-db/'");
-		expect(html).toContain("encodeURIComponent('00062121')");
+		expect(html).toContain("'/api/card-db?format=goat&q='");
+		expect(html).toContain("'&page='+cdPage+'&pageSize=30'");
+		expect(html).toContain("fetch(API+'/api/card-db/'");
+		expect(html).toContain('id="cdq"');
+		expect(html).toContain('id="cdgrid"');
+		expect(html).toContain('id="cdDetail"');
 		expect(html).toContain('id="cd"');
-		expect(html).toContain("if(e.target===$('#cd'))$('#cd').classList.remove('on')");
+		expect(html).toContain("if($('#cdDetail').style.display!=='none')showSearch()");
 	});
 
 	it("does not log display settings and keeps them on reset", () => {

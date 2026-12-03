@@ -56,6 +56,17 @@ html.noanim .rl{transition:none}
 #cdb .meta{color:var(--mut);font-size:.9em}
 #cdb .tag{display:inline-block;border:1px solid var(--mut);border-radius:999px;padding:1px 7px;margin:3px 4px 0 0;font-size:.85em}
 #cdb .txt{white-space:pre-wrap;word-break:break-word}
+.cdbar{display:flex;gap:6px;margin-bottom:8px}
+.cdbar input{flex:1;min-width:0;min-height:36px;padding:0 10px;border:1px solid var(--acc);border-radius:7px;background:var(--tubeBg);color:var(--fg);font-size:14px}
+.cdbar button{min-height:36px;border-color:var(--acc);color:var(--acc)}
+.cdpg{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;color:var(--mut)}
+.cdpg button{min-height:28px;font-size:11px;padding:0 8px}
+#cdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.cdc{cursor:pointer;text-align:center;border:1px solid var(--mut);border-radius:6px;padding:4px;background:var(--tubeBg)}
+.cdc img{width:100%;aspect-ratio:59/86;object-fit:cover;border-radius:3px}
+.cdc b{display:block;font-size:10px;color:var(--fg);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdc span{font-size:9px;color:var(--mut)}
+#cdback{margin-bottom:8px;border-color:var(--acc);color:var(--acc)}
 @media(min-width:820px){.tools{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(40px,58px)}}
 @media(min-width:820px) and (min-height:621px){.lp{font-size:clamp(56px,10vw,170px)}}
 /* 自定义数字键盘 */
@@ -176,7 +187,10 @@ main{grid-template-columns:1fr minmax(122px,142px) 1fr;grid-template-rows:1fr;ga
 <aside id="log"><b>操作记录（点击伤害/回复行回滚）<button id="lc">×</button></b><div id="ls"></div></aside>
 <div id="fx"><div class="fxw"><div class="fxi"></div><div class="fxr"></div></div></div>
 <div id="bd"><div class="w"><h2 id="bt"></h2><p id="bp"></p><button id="bn">新决斗</button></div></div>
-<div id="cd"><div class="cdw"><div class="cdh"><b id="cdt">卡片详情</b><button id="cdx">×</button></div><div id="cdb"></div></div></div>
+<div id="cd"><div class="cdw"><div class="cdh"><b id="cdt">卡片查询</b><button id="cdx">×</button></div><div id="cdb">
+<div id="cdSearch"><div class="cdbar"><input id="cdq" placeholder="卡名或卡号" autocomplete="off"><button id="cdgo">搜索</button></div><div class="cdpg"><button id="cdprev">上一页</button><span id="cdpgn">1</span><button id="cdnext">下一页</button></div><div id="cdgrid"></div></div>
+<div id="cdDetail" style="display:none"><button id="cdback">← 返回搜索</button><div id="cdDetailBody"></div></div>
+</div></div></div>
 <div id="tt"></div>
 <div id="rot">竖屏较挤，建议横屏<button id="rb">全屏横屏</button></div>
 <script>
@@ -276,22 +290,43 @@ $('#bn').onclick=newDuel;
 $('#bd').onclick=e=>{if(e.target===$('#bd'))$('#bd').classList.remove('on')};
 $('#rs').onclick=()=>{if(confirm('确定重置？将重置双方血量并清空记录')){S.lp=[8000,8000];S.log=[];save();$('#bd').classList.remove('on');draw();log();beep(420,.05);toast('已重置')}};
 $('#fmt').onchange=e=>{S.fmt=e.target.value;save();draw()};
-$('#cq').onclick=async()=>{
- const cd=$('#cd');cd.classList.add('on');$('#cdb').innerHTML='<p class="meta">加载中…</p>';
+const API='http://175.178.246.210:7922';
+let cdPage=1,cdPages=1,cdQ='';
+function cardImg(id){return API+'/cards/card_img_full/goat/'+String(id).padStart(8,'0')+'.webp'}
+async function loadCards(){
+ $('#cdgrid').innerHTML='<p class="meta">加载中…</p>';
  try{
-  const r=await fetch('/api/card-db/'+encodeURIComponent('00062121')+'?format='+encodeURIComponent(S.fmt));
+  const r=await fetch(API+'/api/card-db?format=goat&q='+encodeURIComponent(cdQ)+'&page='+cdPage+'&pageSize=30');
+  const j=await r.json();if(!j.success)throw new Error(j.error||'搜索失败');
+  const d=j.data||{};cdPages=Math.max(1,Math.ceil((d.total||0)/30));
+  $('#cdpgn').textContent=cdPage+' / '+cdPages;
+  $('#cdgrid').innerHTML=(d.items||[]).map(c=>'<div class="cdc" data-id="'+esc(c.cardId)+'"><img src="'+cardImg(c.cardId)+'" alt="" onerror="this.remove()"><b>'+esc(c.nameCn||c.nameEn||c.nameJp||c.cardId)+'</b><span>'+esc(c.cardId)+'</span></div>').join('')||'<p class="meta">没有找到卡片</p>';
+ }catch(e){$('#cdgrid').innerHTML='<p class="meta">搜索失败：'+esc(e.message)+'</p>'}
+}
+function showSearch(){$('#cdDetail').style.display='none';$('#cdSearch').style.display='';$('#cdt').textContent='卡片查询'}
+async function showCard(id){
+ $('#cdSearch').style.display='none';$('#cdDetail').style.display='';$('#cdt').textContent='卡片详情';$('#cdDetailBody').innerHTML='<p class="meta">加载中…</p>';
+ try{
+  const r=await fetch(API+'/api/card-db/'+encodeURIComponent(id)+'?format=goat');
   const j=await r.json();if(!j.success)throw new Error(j.error||'加载失败');
   const c=j.data,title=c.nameCn||c.nameJp||c.nameEn||c.cardId;
   $('#cdt').textContent=title;
   const meta=[c.humanReadableCardType,c.attribute,c.race,c.level&&('★'+c.level),c.atk&&('ATK '+c.atk),c.def&&('DEF '+c.def)].filter(Boolean).join(' · ');
-  let h='<div class="top"><img src="/cards/card_img_full/goat/00062121.webp" alt="'+esc(title)+'" onerror="this.remove()"><div><div class="meta">卡片密码 '+esc(c.cardId)+'</div><div class="meta">'+esc(meta)+'</div></div></div>';
+  let h='<div class="top"><img src="'+cardImg(c.cardId)+'" alt="'+esc(title)+'" onerror="this.remove()"><div><div class="meta">卡片密码 '+esc(c.cardId)+'</div><div class="meta">'+esc(meta)+'</div></div></div>';
   const sec=(t,v)=>v?'<h3>'+t+'</h3><div class="txt">'+esc(v)+'</div>':'';
   h+=sec('卡片效果',c.descCn||c.desc)+sec('效果介绍',c.introCn||c.intro)+sec('卡片规则',c.rulingsCn||c.rulings)+sec('卡片问题',c.qasCn||c.qas);
-  $('#cdb').innerHTML=h||'<p class="meta">暂无详情</p>';
- }catch(e){$('#cdb').innerHTML='<p class="meta">加载失败：'+esc(e.message)+'</p>'}
-};
+  $('#cdDetailBody').innerHTML=h||'<p class="meta">暂无详情</p>';
+ }catch(e){$('#cdDetailBody').innerHTML='<p class="meta">加载失败：'+esc(e.message)+'</p>'}
+}
+$('#cq').onclick=()=>{$('#cd').classList.add('on');showSearch();loadCards()};
+$('#cdq').onkeydown=e=>{if(e.key==='Enter'){cdQ=$('#cdq').value.trim();cdPage=1;loadCards()}};
+$('#cdgo').onclick=()=>{cdQ=$('#cdq').value.trim();cdPage=1;loadCards()};
+$('#cdprev').onclick=()=>{if(cdPage>1){cdPage--;loadCards()}};
+$('#cdnext').onclick=()=>{if(cdPage<cdPages){cdPage++;loadCards()}};
+$('#cdback').onclick=showSearch;
+$('#cdgrid').onclick=e=>{const c=e.target.closest('.cdc');if(c)showCard(c.dataset.id)};
 $('#cdx').onclick=()=>$('#cd').classList.remove('on');
-$('#cd').onclick=e=>{if(e.target===$('#cd'))$('#cd').classList.remove('on')};
+$('#cd').onclick=e=>{if(e.target!==$('#cd'))return;if($('#cdDetail').style.display!=='none')showSearch();else $('#cd').classList.remove('on')};
 draw();log();
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('noanim')));
 </script>
