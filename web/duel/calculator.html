@@ -32,9 +32,9 @@ html.noanim .rl{transition:none}
 .rl i{display:block;height:1em;line-height:1;text-align:center;font-style:normal}
 .p.low .lp{color:var(--dmg);border-color:var(--dmg);text-shadow:0 0 8px var(--dmg);box-shadow:inset 0 0 22px rgba(192,57,43,.3),0 0 16px rgba(192,57,43,.25)}
 .dt{height:16px;font-size:12px;color:var(--tube);text-shadow:0 0 8px var(--tubeGlow)}
-.ops{display:grid;grid-template-columns:1fr;gap:6px;width:100%}
+.ops{display:flex;justify-content:center;width:100%}
 .ops button{min-height:44px;font-weight:700;background:var(--pl)}
-.ops .kv{border-color:var(--tube);color:var(--tube)}
+.ops .kv{width:50%;border-color:var(--tube);color:var(--tube)}
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-content:center}
 .tools button{min-height:38px;font-size:12px;padding:0 4px;background:var(--pl)}
 .tools .coin{background:#d7b25a;color:#1a1408;border-color:#f0d089;font-weight:700}
@@ -50,12 +50,14 @@ html.noanim .rl{transition:none}
 .ph button{min-height:28px;padding:0 8px;border-radius:50%}
 .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .pg button{min-height:42px;font-size:15px;font-weight:700;border-radius:7px}
-.pg .sg.on{background:var(--acc);color:#111;border-color:var(--acc)}
-#pv{position:relative;grid-column:span 2;display:flex;align-items:center;justify-content:center;border:1px solid var(--tube);border-radius:7px;background:var(--tubeBg);color:var(--tube);font:700 24px/1 ui-monospace,monospace;text-shadow:0 0 10px var(--tube);box-shadow:inset 0 0 14px var(--tubeGlow);cursor:pointer;overflow:hidden}
+.pg .sg{background:#8e2424;color:#fff;border-color:var(--dmg)}
+.pg .sg.plus{background:#187a54;color:#fff;border-color:var(--hea)}
+#pv{position:relative;grid-column:span 3;display:flex;align-items:center;justify-content:center;border:1px solid var(--tube);border-radius:7px;background:var(--tubeBg);color:var(--tube);font:700 24px/1 ui-monospace,monospace;text-shadow:0 0 10px var(--tube);box-shadow:inset 0 0 14px var(--tubeGlow);cursor:pointer;overflow:hidden}
 #pv i{position:absolute;left:7px;top:50%;transform:translateY(-50%);font-size:10px;font-style:normal;color:var(--mut);text-shadow:none}
 .pg .bk{color:var(--mut)}
 .pg .d2{background:#8e2424;color:#fff;border-color:var(--dmg)}
 .pg .h2{background:#187a54;color:#fff;border-color:var(--hea)}
+.pg .d2.on,.pg .h2.on{box-shadow:0 0 0 2px var(--acc) inset}
 .pg .ok{grid-column:span 2;background:var(--acc);color:#111;border-color:var(--acc)}
 /* 记录抽屉 */
 #log{position:fixed;right:0;top:0;bottom:0;width:min(340px,88vw);background:var(--pn);border-left:1px solid var(--acc);padding:10px;overflow:auto;transform:translateX(101%);transition:transform .2s;z-index:9}
@@ -147,7 +149,7 @@ main{grid-template-columns:1fr minmax(122px,142px) 1fr;grid-template-rows:1fr;ga
 <div class="ops"><button class="kv">输入</button></div></section>
 </main>
 <div id="pad"><div class="padw"><div class="ph">自定义数值<button id="pc">×</button></div><div class="pg">
-<button class="sg" data-s="+">+</button><button class="sg on" data-s="-">−</button><div id="pv" title="点击切换千/个位默认占位"><i id="pm">千</i><b id="pn">000</b></div>
+<button id="sg" class="sg">−</button><div id="pv" title="点击切换千/个位默认占位"><i id="pm">千</i><b id="pn">000</b></div>
 <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="bk" data-k="←">←</button>
 <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="d2">伤害</button>
 <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="h2">回复</button>
@@ -195,14 +197,15 @@ function setLp(i,v,what){
  if(v===0){beep(300,.12);setTimeout(()=>beep(220,.16),130);$('#bt').textContent=S.nm[1-i]+' 胜利';$('#bp').textContent=S.nm[i]+' LP 归零';$('#bd').classList.add('on')}
  draw();
 }
-function paintPad(){$('#pn').textContent=buf||(ph==='k'?'000':'0');$('#pm').textContent=ph==='k'?'千':'个';$$('.sg').forEach(b=>b.classList.toggle('on',b.dataset.s===sign))}
-function openPad(i){pFor=i;buf='';$('#pad').classList.add('on');paintPad();beep(620,.04)}
-function closePad(){$('#pad').classList.remove('on');buf=''}
-function applyPad(op){
- const n=+buf;if(!n){toast('请输入数值');return}
- if(op==='ok')setLp(pFor,S.lp[pFor]+(sign==='+'?n:-n),'输入 '+(sign==='+'?'+':'−')+n);
- else if(op==='d')setLp(pFor,S.lp[pFor]-n,'输入 −'+n);
- else setLp(pFor,S.lp[pFor]+n,'输入 +'+n);
+function paintPad(){$('#pn').textContent=buf||(ph==='k'?'000':'0');$('#pm').textContent=ph==='k'?'千':'个';$('#sg').textContent=sign==='+'?'+':'−';$('#sg').classList.toggle('plus',sign==='+');$$('.d2,.h2').forEach(b=>b.classList.toggle('on',(b.classList.contains('d2')?'-':'+')===sign))}
+function setSign(s){sign=s;paintPad();beep(560,.03)}
+function resetPad(){buf='';ph='k';sign='-';paintPad()}
+function openPad(i){pFor=i;resetPad();$('#pad').classList.add('on');beep(620,.04)}
+function closePad(){$('#pad').classList.remove('on');resetPad()}
+function applyPad(){
+ if(!buf){toast('请输入数值');return}
+ const raw=+buf,n=ph==='k'&&raw<1000?raw*1000:raw;
+ setLp(pFor,S.lp[pFor]+(sign==='+'?n:-n),'输入 '+(sign==='+'?'+':'−')+n);
  closePad();
 }
 $$('.p').forEach((p,i)=>{
@@ -211,12 +214,12 @@ $$('.p').forEach((p,i)=>{
 });
 $('#pad').onclick=e=>{
  if(e.target===$('#pad')||e.target===$('#pc'))return closePad();
- const s=e.target.closest('[data-s]');if(s){sign=s.dataset.s;beep(520,.03);return paintPad()}
+ if(e.target.closest('#sg'))return setSign(sign==='+'?'-':'+');
  const k=e.target.closest('[data-k]');
- if(k){const key=k.dataset.k;if(key==='←')buf=buf.slice(0,-1);else if(key==='ok')return applyPad('ok');else buf=(buf+key).slice(0,6);beep(480,.03);return paintPad()}
- if(e.target.classList.contains('d2'))return applyPad('d');
- if(e.target.classList.contains('h2'))return applyPad('h');
- if(e.target.id==='pv'){ph=ph==='k'?'o':'k';return paintPad()}
+ if(k){const key=k.dataset.k;if(key==='←')buf=buf.slice(0,-1);else if(key==='ok')return applyPad();else buf=(buf+key).slice(0,6);beep(480,.03);return paintPad()}
+ if(e.target.classList.contains('d2'))return setSign('-');
+ if(e.target.classList.contains('h2'))return setSign('+');
+ if(e.target.closest('#pv')){ph=ph==='k'?'o':'k';return paintPad()}
 };
 $('#ls').onclick=e=>{const b=e.target.closest('.rb');if(!b)return;const x=S.log[+b.dataset.i];if(!x||!x.lp)return;S.lp=x.lp.slice();push({type:'rollback',n:'系统',what:'回滚至 '+x.t});draw();beep(540,.06);toast('双方血量已回滚')};
 $('#un').onclick=()=>{let k=-1;for(let j=S.log.length-1;j>=0;j--)if(S.log[j].type==='lp'){k=j;break}if(k<0)return toast('无可撤销');const x=S.log[k];S.lp=x.before.slice();S.log.splice(k,1);push({type:'undo',n:'系统',what:'撤销 '+x.what});draw();beep(420,.05);toast('已撤销')};

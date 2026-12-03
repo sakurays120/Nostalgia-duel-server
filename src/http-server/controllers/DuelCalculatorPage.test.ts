@@ -105,8 +105,21 @@ describe("calculator.html", () => {
 	it("ships an in-panel numeric keypad with damage and heal keys", () => {
 		expect(html).toContain('class="d2"');
 		expect(html).toContain('class="h2"');
-		expect(html).toContain("class=\"sg on\" data-s=\"-\"");
+		expect(html).toContain('<button id="sg" class="sg">−</button>');
 		expect(html).toContain("id=\"pv\"");
+	});
+
+	it("centres the input button on half a row", () => {
+		expect(html).toContain(".ops{display:flex;justify-content:center;width:100%}");
+		expect(html).toContain(".ops .kv{width:50%");
+	});
+
+	it("treats a sub-thousand entry as thousands and resets the pad on close", () => {
+		expect(html).toContain("ph==='k'&&raw<1000?raw*1000:raw");
+		expect(html).toContain("function resetPad(){buf='';ph='k';sign='-';paintPad()}");
+		expect(html).toContain("function closePad(){$('#pad').classList.remove('on');resetPad()}");
+		expect(html).toContain("if(e.target.classList.contains('d2'))return setSign('-')");
+		expect(html).toContain("if(e.target.classList.contains('h2'))return setSign('+')");
 	});
 
 	it("uses translucent panels, tube digits and a living background", () => {
