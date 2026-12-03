@@ -70,6 +70,18 @@ describe("calculator.html", () => {
 		expect(html).not.toMatch(/url\(/);
 	});
 
+	it("offers a format selector with a goat-only card lookup", () => {
+		expect(html).toContain('<select id="fmt" title="卡片格式">');
+		expect(html).toContain('<option value="goat">goat</option>');
+		expect(html).toContain("fmt:'goat'");
+		expect(html).toContain('<button id="cq">卡片查询</button>');
+		expect(html).toContain("S.fmt==='goat'?'':'none'");
+		expect(html).toContain("fetch('/api/card-db/'");
+		expect(html).toContain("encodeURIComponent('00062121')");
+		expect(html).toContain('id="cd"');
+		expect(html).toContain("if(e.target===$('#cd'))$('#cd').classList.remove('on')");
+	});
+
 	it("does not log display settings and keeps them on reset", () => {
 		expect(html).not.toContain("type:'set'");
 		expect(html).not.toContain("localStorage.removeItem(K)");
@@ -92,7 +104,7 @@ describe("calculator.html", () => {
 	it("orders the tool buttons and colours coin and dice", () => {
 		const tools = html.match(/<div class="tools">([\s\S]*?)<\/div>/)?.[1] ?? "";
 		expect([...tools.matchAll(/<button id="(\w+)"/g)].map((m) => m[1])).toEqual([
-			"di", "co", "lg", "un", "rs",
+			"di", "co", "lg", "un", "rs", "cq",
 		]);
 		expect(tools).toContain('id="di" class="dice"');
 		expect(tools).toContain('id="co" class="coin"');

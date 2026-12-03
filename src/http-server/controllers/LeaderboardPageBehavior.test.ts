@@ -209,14 +209,19 @@ describe("LeaderboardPage client-side scripts and behavior specification", () =>
 			expect(html1109).not.toContain("查卡器");
 		});
 
-		it("scrolls the nav horizontally on narrow screens with a 5px muted scrollbar", () => {
-			expect(htmlGoat).toContain("overflow-x: auto;");
+		it("scrolls the nav and tables horizontally with hidden scrollbars", () => {
+			expect(htmlGoat.match(/overflow-x: auto;/g)).toHaveLength(2);
+			expect(htmlGoat.match(/scrollbar-width: none;/g)).toHaveLength(2);
 			expect(htmlGoat).toContain("scrollbar-color: var(--muted) transparent;");
-			expect(htmlGoat).toContain(".tabs::-webkit-scrollbar {");
-			expect(htmlGoat).toContain("height: 5px;");
-			expect(htmlGoat).toContain("background: var(--muted);");
+			expect(htmlGoat).toContain(".tabs::-webkit-scrollbar,");
+			expect(htmlGoat).toContain(".table-container::-webkit-scrollbar {");
 			expect(htmlGoat).toContain("white-space: nowrap;");
 			expect(htmlGoat).not.toContain(".tab-btn { flex: 1; text-align: center; }");
+		});
+
+		it("stretches the nav full width and tightens tab padding on mobile", () => {
+			expect(htmlGoat).toContain("width: 100%;\n\t\t\t\tflex: 1 1 100%;\n\t\t\t\tjustify-content: flex-start;");
+			expect(htmlGoat).toContain(".tab-btn { padding: 0.42rem 0.65rem; font-size: 0.82rem; }");
 		});
 
 		it("puts a single duel calculator tab right after the card search tab, goat only", () => {

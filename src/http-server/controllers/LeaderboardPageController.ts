@@ -78,19 +78,13 @@ export function renderLeaderboardPage(formatId: string): string {
 			/* 菜单过多时可横向滚动，不挤压文字 */
 			overflow-x: auto;
 			overflow-y: hidden;
-			scrollbar-width: thin;
+			scrollbar-width: none;
 			scrollbar-color: var(--muted) transparent;
 			-webkit-overflow-scrolling: touch;
 		}
-		.tabs::-webkit-scrollbar {
-			height: 5px;
-		}
-		.tabs::-webkit-scrollbar-track {
-			background: transparent;
-		}
-		.tabs::-webkit-scrollbar-thumb {
-			background: var(--muted);
-			border-radius: 3px;
+		.tabs::-webkit-scrollbar,
+		.table-container::-webkit-scrollbar {
+			display: none;
 		}
 		.tab-btn {
 			background: transparent;
@@ -244,6 +238,7 @@ export function renderLeaderboardPage(formatId: string): string {
 			border-radius: 8px;
 			overflow-x: auto;
 			margin-bottom: 1rem;
+			scrollbar-width: none;
 		}
 		table {
 			width: 100%;
@@ -382,11 +377,22 @@ export function renderLeaderboardPage(formatId: string): string {
 		}
 		@media (max-width: 768px) {
 			header { flex-direction: column; align-items: stretch; }
-			.tabs { justify-content: flex-start; }
+			/* 移动端导航占满整行，超出部分横向滑动，不挤压按钮文字 */
+			.tabs {
+				width: 100%;
+				flex: 1 1 100%;
+				justify-content: flex-start;
+				gap: 0.35rem;
+				padding: 0.2rem;
+			}
+			.tab-btn { padding: 0.45rem 0.8rem; font-size: 0.85rem; }
 			.toolbar { flex-direction: column; align-items: stretch; }
 			.controls-group { width: 100%; justify-content: space-between; }
 		}
 		@media (max-width: 480px) {
+			header { padding: 0.8rem 0.6rem; }
+			.tabs { gap: 0.25rem; padding: 0.18rem; }
+			.tab-btn { padding: 0.42rem 0.65rem; font-size: 0.82rem; }
 			main { padding: 1rem 0.5rem; }
 			.stats-bar { flex-direction: column; gap: 0.35rem; }
 		}
