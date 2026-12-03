@@ -71,11 +71,23 @@ describe("calculator.html", () => {
 	});
 
 	it("covers the core duel controls", () => {
-		for (const label of ["伤害 −", "回复 +", "½", "撤销", "硬币", "骰子", "新决斗", "重置"]) {
+		for (const label of ["½", "撤销", "硬币", "骰子", "新决斗", "重置"]) {
 			expect(html).toContain(label);
 		}
-		expect(html).toContain('data-v="1000"');
 		expect(html).toContain('data-k="00"');
+	});
+
+	it("opens the keypad from each panel without quick-value buttons", () => {
+		expect(html.match(/class="kv">输入<\/button>/g)).toHaveLength(2);
+		expect(html).not.toContain('class="vs"');
+		expect(html).not.toContain('data-v="');
+		expect(html).toContain("<div class=\"ops\"><button class=\"kv\">输入</button>");
+	});
+
+	it("closes the record drawer when clicking outside", () => {
+		expect(html).toContain("document.addEventListener('click'");
+		expect(html).toContain("!e.target.closest('#log')");
+		expect(html).toContain("!e.target.closest('#lg')");
 	});
 
 	it("ships an in-panel numeric keypad with damage and heal keys", () => {
