@@ -80,12 +80,13 @@ describe("calculator.html", () => {
 	it("orders the tool buttons and colours coin and dice", () => {
 		const tools = html.match(/<div class="tools">([\s\S]*?)<\/div>/)?.[1] ?? "";
 		expect([...tools.matchAll(/<button id="(\w+)"/g)].map((m) => m[1])).toEqual([
-			"tp", "tr", "di", "co", "lg", "un", "nd", "rs",
+			"di", "co", "lg", "un", "rs",
 		]);
 		expect(tools).toContain('id="di" class="dice"');
 		expect(tools).toContain('id="co" class="coin"');
 		expect(html).toContain(".tools .coin{background:#d7b25a");
 		expect(html).toContain(".tools .dice{background:#fff;color:#111");
+		expect(html).toContain(".tools #rs{grid-column:span 2;background:#b3261e");
 	});
 
 	it("opens the keypad from each panel without quick-value buttons", () => {
@@ -125,7 +126,7 @@ describe("calculator.html", () => {
 	});
 
 	it("records every action and rolls back both life totals", () => {
-		for (const type of ["lp", "timer", "set", "rollback"]) {
+		for (const type of ["lp", "set", "undo", "rollback"]) {
 			expect(html).toContain(`type:'${type}'`);
 		}
 		expect(html).toContain("push({type:kind");
