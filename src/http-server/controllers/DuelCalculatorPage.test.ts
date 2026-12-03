@@ -57,9 +57,9 @@ describe("DuelCalculatorPageController", () => {
 describe("calculator.html", () => {
 	const html = readFileSync(CALCULATOR, "utf-8");
 
-	it("stays under the 20KB budget", () => {
-		// 15 款科技背景（3 主题 × 5）全部内联为纯 CSS 渐变，仍保持单文件离线可用
-		expect(statSync(CALCULATOR).size).toBeLessThanOrEqual(20 * 1024);
+	it("stays under the 32KB budget", () => {
+		// 15 款科技背景 + 数字轮 + 键盘 + 动画全部内联，仍为单文件离线页面
+		expect(statSync(CALCULATOR).size).toBeLessThanOrEqual(32 * 1024);
 	});
 
 	it("is a single self-contained file with no external resources", () => {
@@ -75,7 +75,41 @@ describe("calculator.html", () => {
 			expect(html).toContain(label);
 		}
 		expect(html).toContain('data-v="1000"');
-		expect(html).toContain('type="number"');
+		expect(html).toContain('data-k="00"');
+	});
+
+	it("ships an in-panel numeric keypad with damage and heal keys", () => {
+		expect(html).toContain('class="d2"');
+		expect(html).toContain('class="h2"');
+		expect(html).toContain("class=\"sg on\" data-s=\"-\"");
+		expect(html).toContain("id=\"pv\"");
+	});
+
+	it("uses translucent panels, tube digits and a living background", () => {
+		expect(html).toContain("--pl:#13131a66");
+		expect(html).toContain("--tube:#ffc861");
+		expect(html).toContain("body::before");
+		expect(html).toContain("@keyframes bgpan");
+		expect(html).toContain('class="rl"');
+		expect(html).toContain("translateY(-'+Number(txt[k]||0)+'em)");
+	});
+
+	it("animates coin and dice results with auto-dismiss", () => {
+		expect(html).toContain("@keyframes toss");
+		expect(html).toContain("@keyframes roll");
+		expect(html).toContain("setTimeout(closeFx,5000)");
+		expect(html).toContain("box.classList.add('done')");
+	});
+
+	it("records every action and rolls back both life totals", () => {
+		for (const type of ["lp", "timer", "set", "rollback"]) {
+			expect(html).toContain(`type:'${type}'`);
+		}
+		expect(html).toContain("push({type:kind");
+		expect(html).toContain("playFx('coin')");
+		expect(html).toContain("playFx('dice')");
+		expect(html).toContain("x.before.slice()");
+		expect(html).toContain("S.lp=x.lp.slice()");
 	});
 
 	it("ships three switchable themes and a facing-mode toggle", () => {
