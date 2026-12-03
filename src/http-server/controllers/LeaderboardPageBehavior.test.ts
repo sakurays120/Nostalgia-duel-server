@@ -209,7 +209,14 @@ describe("LeaderboardPage client-side scripts and behavior specification", () =>
 			expect(html1109).not.toContain("查卡器");
 		});
 
-		it("scrolls the nav and tables horizontally with hidden scrollbars", () => {
+		it("uses circular icons on every nav tab", () => {
+		expect(htmlGoat).toContain(".ico { display: inline-flex;");
+		for (const icon of ["房", "录", "梯", "率", "胜", "查", "算"]) {
+			expect(htmlGoat).toContain(`<i class="ico">${icon}</i>`);
+		}
+	});
+
+	it("scrolls the nav and tables horizontally with hidden scrollbars", () => {
 			expect(htmlGoat.match(/overflow-x: auto;/g)).toHaveLength(2);
 			expect(htmlGoat.match(/scrollbar-width: none;/g)).toHaveLength(2);
 			expect(htmlGoat).toContain("scrollbar-color: var(--muted) transparent;");

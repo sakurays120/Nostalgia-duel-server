@@ -72,11 +72,23 @@ describe("calculator.html", () => {
 		expect(html).not.toMatch(/url\(/);
 	});
 
+	it("switches calculator card detail between Chinese and original", () => {
+		expect(html).toContain('data-lang="cn"');
+		expect(html).toContain('data-lang="en"');
+		expect(html).toContain('<i class="fi cn">中</i>');
+		expect(html).toContain('<i class="fi en">EN</i>');
+		expect(html).toContain("let cdLang='cn',cdCard=null");
+		expect(html).toContain("const f=k=>cdLang==='cn'?c[k+'Cn']:c[k]");
+		for (const field of ["desc", "intro", "faq", "rulings", "qas"]) {
+			expect(html).toContain(`f('${field}')`);
+		}
+	});
+
 	it("offers a format selector with a goat-only card lookup", () => {
 		expect(html).toContain('<select id="fmt" title="卡片格式">');
 		expect(html).toContain('<option value="goat">goat</option>');
 		expect(html).toContain("fmt:'goat'");
-		expect(html).toContain('<button id="cq">卡片查询</button>');
+		expect(html).toContain('<button id="cq"><i class="ico">查</i>卡片查询</button>');
 		expect(html).toContain("S.fmt==='goat'?'':'none'");
 		expect(html).toContain("'/api/card-db?format=goat&q='");
 		expect(html).toContain("'&page='+cdPage+'&pageSize=30'");
@@ -96,8 +108,15 @@ describe("calculator.html", () => {
 		expect(html).toContain("$('#rs').onclick=()=>{if(confirm('确定重置？将重置双方血量并清空记录')){S.lp=[8000,8000];S.log=[];save()");
 	});
 
+	it("uses the shared circular icon style across controls", () => {
+		expect(html).toContain(".ico{display:inline-flex");
+		for (const icon of ["←", "⇄", "骰", "币", "记", "撤", "重", "查", "入", "伤", "复", "确"]) {
+			expect(html).toContain(`class="ico">${icon}</i>`);
+		}
+	});
+
 	it("links back to the goat leaderboard", () => {
-		expect(html).toContain('<a class="bk" href="/leaderboards/goat">返回</a>');
+		expect(html).toContain('<a class="bk" href="/leaderboards/goat"><i class="ico">←</i>返回</a>');
 	});
 
 	it("covers the core duel controls", () => {
@@ -120,10 +139,10 @@ describe("calculator.html", () => {
 	});
 
 	it("opens the keypad from each panel without quick-value buttons", () => {
-		expect(html.match(/class="kv">输入<\/button>/g)).toHaveLength(2);
+		expect(html.match(/class="kv"><i class="ico">入<\/i>输入<\/button>/g)).toHaveLength(2);
 		expect(html).not.toContain('class="vs"');
 		expect(html).not.toContain('data-v="');
-		expect(html).toContain("<div class=\"ops\"><button class=\"kv\">输入</button>");
+		expect(html).toContain("<div class=\"ops\"><button class=\"kv\"><i class=\"ico\">入</i>输入</button>");
 	});
 
 	it("shows a large victory dialog that closes on outside click", () => {

@@ -76,16 +76,29 @@ describe("CardSearchPage", () => {
 		expect(html).toContain("function isMobile()");
 	});
 
-	it("shows name, type, attribute, effect, ruling and Q&A sections", () => {
+	it("uses circular icons on search and page controls", () => {
+		expect(html).toContain(".ico { display: inline-flex;");
+		expect(html).toContain('id="btn-search"><i class="ico">查</i>搜索</button>');
+		expect(html).toContain('id="btn-reset"><i class="ico">重</i>重置</button>');
+		expect(html).toContain('id="btn-prev"><i class="ico">←</i>上一页</button>');
+		expect(html).toContain('id="btn-next"><i class="ico">→</i>下一页</button>');
+	});
+
+	it("switches card detail between Chinese and original text", () => {
 		expect(html).toContain("detail-title");
 		expect(html).toContain('class="tag"');
-		for (const section of ["卡片效果", "效果介绍", "卡片规则", "卡片问题"]) {
+		expect(html).toContain('class="lang-btn active" data-lang="cn"');
+		expect(html).toContain('data-lang="en"');
+		expect(html).toContain('<i class="fi cn">中</i>');
+		expect(html).toContain('<i class="fi en">EN</i>');
+		expect(html).toContain("var detailLang = 'cn'");
+		expect(html).toContain("card[key + 'Cn'] : card[key]");
+		for (const section of ["卡片效果", "效果介绍", "常见问题", "卡片规则", "卡片问题"]) {
 			expect(html).toContain(section);
 		}
-		// Chinese translations win over the source text when present.
-		expect(html).toContain("card.descCn || card.desc");
-		expect(html).toContain("card.rulingsCn || card.rulings");
-		expect(html).toContain("card.qasCn || card.qas");
+		for (const field of ["desc", "intro", "faq", "rulings", "qas"]) {
+			expect(html).toContain(`langField(card, "${field}")`);
+		}
 	});
 
 	it("loads artwork from the goat card image directory at a 59:86 ratio", () => {

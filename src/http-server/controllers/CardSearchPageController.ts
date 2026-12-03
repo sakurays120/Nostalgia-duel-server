@@ -170,6 +170,13 @@ export function renderCardSearchPage(formatId: string): string {
 		.detail-close { display: none; position: absolute; top: 0.6rem; right: 0.7rem; background: transparent; border: none; color: var(--muted); font-size: 1.25rem; cursor: pointer; }
 		.detail-close:hover { color: var(--gold-soft); }
 		.detail-hint { color: var(--muted); font-size: 0.85rem; line-height: 1.7; padding: 1rem 0; text-align: center; }
+		.ico { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; margin-right: 4px; border: 1px solid currentColor; font-size: 10px; font-weight: 700; font-style: normal; line-height: 1; vertical-align: middle; }
+		.langbar { display: flex; gap: 0.4rem; margin-bottom: 0.7rem; }
+		.lang-btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 0.25rem 0.75rem; cursor: pointer; font-size: 0.85rem; }
+		.lang-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+		.fi { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; margin-right: 4px; color: #fff; font-size: 9px; font-weight: 700; font-style: normal; }
+		.fi.cn { background: #d93a2b; }
+		.fi.en { background: #2b5fd9; }
 		.detail-head { display: flex; gap: 0.85rem; }
 		.detail-img { width: 148px; flex: 0 0 148px; aspect-ratio: 59 / 86; border-radius: 8px; overflow: hidden; background: linear-gradient(155deg, #1b2434, #0b1018); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.72rem; text-align: center; padding: 0.4rem; }
 		.detail-img img { width: 100%; height: 100%; object-fit: cover; }
@@ -285,7 +292,8 @@ export function renderCardSearchPage(formatId: string): string {
 
 	<main class="layout">
 		<aside class="detail" id="detail">
-			<button class="detail-close" id="btn-close-detail" title="关闭">×</button>
+			<button class="detail-close" id="btn-close-detail" title="关闭"><i class="ico">×</i></button>
+			<div class="langbar"><button class="lang-btn active" data-lang="cn"><i class="fi cn">中</i>中文</button><button class="lang-btn" data-lang="en"><i class="fi en">EN</i>En</button></div>
 			<div id="detail-body"><div class="detail-hint">点击右侧卡片查看详情</div></div>
 		</aside>
 
@@ -300,16 +308,16 @@ export function renderCardSearchPage(formatId: string): string {
 				<select id="level" title="等级"><option value="">全部等级</option>${levelOptions}</select>
 				<input type="number" id="atkMin" placeholder="ATK ≥" title="攻击力下限" />
 				<input type="number" id="atkMax" placeholder="ATK ≤" title="攻击力上限" />
-				<button class="primary" id="btn-search">搜索</button>
-				<button id="btn-reset">重置</button>
+				<button class="primary" id="btn-search"><i class="ico">查</i>搜索</button>
+				<button id="btn-reset"><i class="ico">重</i>重置</button>
 			</div>
 
 			<div class="summary">共 <b id="total">0</b> 张卡片</div>
 			<div id="grid" class="grid"></div>
 			<div class="pager" id="pager" hidden>
-				<button id="btn-prev">上一页</button>
+				<button id="btn-prev"><i class="ico">←</i>上一页</button>
 				<span id="page-label">1 / 1</span>
-				<button id="btn-next">下一页</button>
+				<button id="btn-next"><i class="ico">→</i>下一页</button>
 			</div>
 			<div class="empty" id="empty" hidden>没有符合条件的卡片</div>
 		</section>
@@ -409,7 +417,16 @@ export function renderCardSearchPage(formatId: string): string {
 			return '<div class="section"><h3>' + title + '</h3><div class="body">' + esc(nl(text)) + '</div></div>';
 		}
 
-		function renderDetail(card) {
+		var detailLang = 'cn';
+		var detailCard = null;
+
+		function langField(card, key) {
+			return detailLang === 'cn' ? card[key + 'Cn'] : card[key];
+		}
+
+		function paintDetail() {
+			var card = detailCard;
+			if (!card) return;
 			var title = card.nameCn || card.nameJp || card.nameEn || card.cardId;
 			var alt = [card.nameEn, card.nameJp, card.nameCn].filter(function (v, i, arr) {
 				return v && v !== title && arr.indexOf(v) === i;
@@ -431,14 +448,20 @@ export function renderCardSearchPage(formatId: string): string {
 					'<div class="tags">' + tags + '</div>' +
 				'</div>' +
 			'</div>';
-			html += section("卡片效果", card.descCn || card.desc);
-			html += section("效果介绍", card.introCn || card.intro);
-			html += section("卡片规则", card.rulingsCn || card.rulings);
-			html += section("卡片问题", card.qasCn || card.qas);
-			if (!card.desc && !card.descCn) {
-				html += '<div class="section"><h3>卡片效果</h3><div class="muted">暂无效果文本</div></div>';
+			html += section("卡片效果", langField(card, "desc"));
+			html += section("效果介绍", langField(card, "intro"));
+			html += section("常见问题", langField(card, "faq"));
+			html += section("卡片规则", langField(card, "rulings"));
+			html += section("卡片问题", langField(card, "qas"));
+			if (!langField(card, "desc")) {
+				html += '<div class="section"><h3>卡片效果</h3><div class="muted">' + (detailLang === 'cn' ? '暂无中文效果文本' : '暂无效果文本') + '</div></div>';
 			}
 			$("detail-body").innerHTML = html;
+		}
+
+		function renderDetail(card) {
+			detailCard = card;
+			paintDetail();
 			$("detail").scrollTop = 0;
 		}
 
@@ -483,6 +506,14 @@ export function renderCardSearchPage(formatId: string): string {
 			if (state.page < state.totalPages) { state.page += 1; loadPage(); }
 		});
 		$("btn-close-detail").addEventListener("click", function () { $("detail").classList.remove("open"); });
+		var langButtons = document.querySelectorAll(".lang-btn");
+		for (var li = 0; li < langButtons.length; li++) {
+			langButtons[li].addEventListener("click", function () {
+				detailLang = this.getAttribute("data-lang");
+				for (var lj = 0; lj < langButtons.length; lj++) langButtons[lj].classList.toggle("active", langButtons[lj] === this);
+				paintDetail();
+			});
+		}
 
 		loadPage();
 	</script>

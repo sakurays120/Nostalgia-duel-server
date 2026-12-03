@@ -86,6 +86,7 @@ export function renderLeaderboardPage(formatId: string): string {
 		.table-container::-webkit-scrollbar {
 			display: none;
 		}
+		.ico { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; margin-right: 4px; border: 1px solid currentColor; font-size: 10px; font-weight: 700; font-style: normal; line-height: 1; vertical-align: middle; }
 		.tab-btn {
 			background: transparent;
 			border: none;
@@ -405,13 +406,13 @@ export function renderLeaderboardPage(formatId: string): string {
 			<span class="badge">${formatId} 专区</span>
 		</div>
 		<nav class="tabs">
-			<button class="tab-btn active" data-tab="rooms">房间列表</button>
-			<button class="tab-btn" data-tab="replays">录像下载</button>
-			<button class="tab-btn" data-tab="ladder">天梯排行</button>
-			${supportsDeckUsage(formatId) ? `<a href="/leaderboards/${formatId}/usage" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">使用率</a>` : ""}
-			${supportsDeckMatchups(formatId) ? `<a href="/leaderboards/${formatId}/deck-stats" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">卡组胜率</a>` : ""}
-			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/cards" class="tab-btn gold-link" style="text-decoration: none; display: inline-flex; align-items: center;">查卡器</a>` : ""}
-			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/calculator" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">决斗计算器</a>` : ""}
+			<button class="tab-btn active" data-tab="rooms"><i class="ico">房</i>房间列表</button>
+			<button class="tab-btn" data-tab="replays"><i class="ico">录</i>录像下载</button>
+			<button class="tab-btn" data-tab="ladder"><i class="ico">梯</i>天梯排行</button>
+			${supportsDeckUsage(formatId) ? `<a href="/leaderboards/${formatId}/usage" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;"><i class="ico">率</i>使用率</a>` : ""}
+			${supportsDeckMatchups(formatId) ? `<a href="/leaderboards/${formatId}/deck-stats" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;"><i class="ico">胜</i>卡组胜率</a>` : ""}
+			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/cards" class="tab-btn gold-link" style="text-decoration: none; display: inline-flex; align-items: center;"><i class="ico">查</i>查卡器</a>` : ""}
+			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/calculator" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;"><i class="ico">算</i>决斗计算器</a>` : ""}
 		</nav>
 	</header>
 
