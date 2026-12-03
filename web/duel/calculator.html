@@ -204,7 +204,7 @@ function openPad(i){pFor=i;resetPad();$('#pad').classList.add('on');beep(620,.04
 function closePad(){$('#pad').classList.remove('on');resetPad()}
 function applyPad(){
  if(!buf){toast('请输入数值');return}
- const raw=+buf,n=ph==='k'&&raw<1000?raw*1000:raw;
+ const raw=+buf,n=ph==='k'&&raw<100?raw*1000:raw;
  setLp(pFor,S.lp[pFor]+(sign==='+'?n:-n),'输入 '+(sign==='+'?'+':'−')+n);
  closePad();
 }

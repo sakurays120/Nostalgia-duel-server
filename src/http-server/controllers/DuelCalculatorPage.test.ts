@@ -114,8 +114,8 @@ describe("calculator.html", () => {
 		expect(html).toContain(".ops .kv{width:50%");
 	});
 
-	it("treats a sub-thousand entry as thousands and resets the pad on close", () => {
-		expect(html).toContain("ph==='k'&&raw<1000?raw*1000:raw");
+	it("treats one or two digit entries as thousands and resets the pad on close", () => {
+		expect(html).toContain("ph==='k'&&raw<100?raw*1000:raw");
 		expect(html).toContain("function resetPad(){buf='';ph='k';sign='-';paintPad()}");
 		expect(html).toContain("function closePad(){$('#pad').classList.remove('on');resetPad()}");
 		expect(html).toContain("if(e.target.classList.contains('d2'))return setSign('-')");
