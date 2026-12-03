@@ -33,6 +33,7 @@ import { SearchCardsController } from "../controllers/SearchCardsController";
 import { SearchCardDatabaseController } from "../controllers/SearchCardDatabaseController";
 import { GetCardDatabaseDetailController } from "../controllers/GetCardDatabaseDetailController";
 import { CardSearchPageController } from "../controllers/CardSearchPageController";
+import { DuelCalculatorPageController } from "../controllers/DuelCalculatorPageController";
 import { ServerMessagesController } from "../controllers/ServerMessagesController";
 import { ResetPasswordController } from "../controllers/ResetPasswordController";
 import { ResetUserPassword } from "../../shared/user-profile/application/ResetUserPassword";
@@ -89,6 +90,11 @@ export function loadRoutes(app: Express, logger: Logger, tickets: TicketReposito
 	// 查卡器页面仅在 goat 赛制提供。
 	app.get("/leaderboards/:format/cards", (req, res) =>
 		new CardSearchPageController().run(req, res),
+	);
+
+	// 决斗计算器（单文件离线页面）同样只在 goat 专区提供入口。
+	app.get("/leaderboards/:format/calculator", (req, res) =>
+		new DuelCalculatorPageController().run(req, res),
 	);
 
 	app.get("/leaderboards/:format/player", (req, res) =>

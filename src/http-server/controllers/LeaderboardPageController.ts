@@ -405,6 +405,8 @@ export function renderLeaderboardPage(formatId: string): string {
 			${supportsDeckUsage(formatId) ? `<a href="/leaderboards/${formatId}/usage" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">使用率</a>` : ""}
 			${supportsDeckMatchups(formatId) ? `<a href="/leaderboards/${formatId}/deck-stats" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">卡组胜率</a>` : ""}
 			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/cards" class="tab-btn gold-link" style="text-decoration: none; display: inline-flex; align-items: center;">查卡器</a>` : ""}
+			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/calculator" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">决斗计算器</a>` : ""}
+			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/calculator" class="tab-btn" style="text-decoration: none; display: inline-flex; align-items: center;">决斗计算器</a>` : ""}
 		</nav>
 	</header>
 

@@ -219,6 +219,20 @@ describe("LeaderboardPage client-side scripts and behavior specification", () =>
 			expect(htmlGoat).not.toContain(".tab-btn { flex: 1; text-align: center; }");
 		});
 
+		it("puts the duel calculator right after the card search tab, goat only", () => {
+			expect(htmlGoat).toContain('href="/leaderboards/goat/calculator"');
+			expect(htmlGoat.indexOf(">决斗计算器<")).toBeGreaterThan(htmlGoat.indexOf(">查卡器<"));
+			expect(html1103).not.toContain("决斗计算器");
+			expect(html1109).not.toContain("/calculator");
+		});
+
+		it("puts the duel calculator right after the card search tab, goat only", () => {
+			expect(htmlGoat).toContain('href="/leaderboards/goat/calculator"');
+			expect(htmlGoat.indexOf(">决斗计算器<")).toBeGreaterThan(htmlGoat.indexOf(">查卡器<"));
+			expect(html1103).not.toContain("决斗计算器");
+			expect(html1109).not.toContain("/calculator");
+		});
+
 		it("uses the gold accent colour and brightens on hover", () => {
 			expect(htmlGoat).toContain('class="tab-btn gold-link"');
 			expect(htmlGoat).toContain(".tab-btn.gold-link {");
