@@ -77,6 +77,17 @@ describe("calculator.html", () => {
 		expect(html).toContain('data-k="00"');
 	});
 
+	it("orders the tool buttons and colours coin and dice", () => {
+		const tools = html.match(/<div class="tools">([\s\S]*?)<\/div>/)?.[1] ?? "";
+		expect([...tools.matchAll(/<button id="(\w+)"/g)].map((m) => m[1])).toEqual([
+			"tp", "tr", "di", "co", "lg", "un", "nd", "rs",
+		]);
+		expect(tools).toContain('id="di" class="dice"');
+		expect(tools).toContain('id="co" class="coin"');
+		expect(html).toContain(".tools .coin{background:#d7b25a");
+		expect(html).toContain(".tools .dice{background:#fff;color:#111");
+	});
+
 	it("opens the keypad from each panel without quick-value buttons", () => {
 		expect(html.match(/class="kv">输入<\/button>/g)).toHaveLength(2);
 		expect(html).not.toContain('class="vs"');

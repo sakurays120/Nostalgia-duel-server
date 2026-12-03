@@ -37,6 +37,8 @@ html.noanim .rl{transition:none}
 .ops .kv{border-color:var(--tube);color:var(--tube)}
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-content:center}
 .tools button{min-height:38px;font-size:12px;padding:0 4px;background:var(--pl)}
+.tools .coin{background:#d7b25a;color:#1a1408;border-color:#f0d089;font-weight:700}
+.tools .dice{background:#fff;color:#111;border-color:#d0d0d0;font-weight:700}
 @media(min-width:820px){.tools{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(40px,58px)}}
 @media(min-width:820px) and (min-height:621px){.lp{font-size:clamp(56px,10vw,170px)}}
 /* 自定义数字键盘 */
@@ -139,7 +141,7 @@ main{grid-template-columns:1fr minmax(122px,142px) 1fr;grid-template-rows:1fr;ga
 <main>
 <section class="p" data-i="0"><input class="nm" value="玩家 1"><div class="lp" data-i="0"></div><div class="dt"></div>
 <div class="ops"><button class="kv">输入</button></div></section>
-<div class="tools"><button id="un">撤销</button><button id="co">硬币</button><button id="di">骰子</button><button id="tp">开始</button><button id="tr">计时清零</button><button id="lg">记录</button><button id="nd">新决斗</button><button id="rs">重置</button></div>
+<div class="tools"><button id="tp">开始</button><button id="tr">计时清零</button><button id="di" class="dice">骰子</button><button id="co" class="coin">硬币</button><button id="lg">记录</button><button id="un">撤销</button><button id="nd">新决斗</button><button id="rs">重置</button></div>
 <section class="p" data-i="1"><input class="nm" value="玩家 2"><div class="lp" data-i="1"></div><div class="dt"></div>
 <div class="ops"><button class="kv">输入</button></div></section>
 </main>
