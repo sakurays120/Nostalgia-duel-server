@@ -34,6 +34,10 @@ export class Server {
 				next();
 			}
 		});
+		// Browser tab icon for every page (leaderboards, duel client, calculator).
+		this.app.get("/favicon.ico", (_req, res) =>
+			res.sendFile(path.join(process.cwd(), "web", "duel", "favicon.ico")),
+		);
 		// Web duel client: /duel/ serves the self-contained page and its assets.
 		this.app.use("/duel", express.static(path.join(process.cwd(), "web", "duel")));
 		// Card artwork used by the duel page (served from the local card pool).

@@ -57,9 +57,9 @@ describe("DuelCalculatorPageController", () => {
 describe("calculator.html", () => {
 	const html = readFileSync(CALCULATOR, "utf-8");
 
-	it("stays under the 32KB budget", () => {
-		// 15 款科技背景 + 数字轮 + 键盘 + 动画全部内联，仍为单文件离线页面
-		expect(statSync(CALCULATOR).size).toBeLessThanOrEqual(32 * 1024);
+	it("stays under the 64KB budget", () => {
+		// 15 款科技背景 + 数字轮 + 键盘 + 动画 + 两张透明 PNG 硬币全部内联
+		expect(statSync(CALCULATOR).size).toBeLessThanOrEqual(64 * 1024);
 	});
 
 	it("is a single self-contained file with no external resources", () => {
@@ -68,6 +68,18 @@ describe("calculator.html", () => {
 		expect(html).not.toContain("https://");
 		// 卡背只允许用 CSS/SVG 绘制，不引用图片文件
 		expect(html).not.toMatch(/url\(/);
+	});
+
+	it("does not log display settings and keeps them on reset", () => {
+		expect(html).not.toContain("type:'set'");
+		expect(html).not.toContain("localStorage.removeItem(K)");
+		expect(html).toContain("$('#fl').onclick=()=>{S.flip^=1;save();draw()}");
+		expect(html).toContain("$('#mu').onclick=()=>{S.mu^=1;save();draw()");
+		expect(html).toContain("$('#rs').onclick=()=>{if(confirm('确定重置？将重置双方血量并清空记录')){S.lp=[8000,8000];S.log=[];save()");
+	});
+
+	it("links back to the goat leaderboard", () => {
+		expect(html).toContain('<a class="bk" href="/leaderboards/goat">返回</a>');
 	});
 
 	it("covers the core duel controls", () => {
@@ -139,6 +151,15 @@ describe("calculator.html", () => {
 		expect(html).toContain("translateY(-'+Number(txt[k]||0)+'em)");
 	});
 
+	it("inlines transparent PNG coin faces for the toss", () => {
+		expect(html.match(/data:image\/png;base64,/g)).toHaveLength(2);
+		expect(html).toContain("const CB=\"data:image/png;base64,");
+		expect(html).toContain(",CF=\"data:image/png;base64,");
+		expect(html).toContain("function fxIcon(kind,face)");
+		expect(html).toContain("kind==='coin'?(r==='正面'?'front':'back'):r");
+		expect(html).not.toContain("🌑");
+	});
+
 	it("animates coin and dice results with auto-dismiss", () => {
 		expect(html).toContain("@keyframes toss");
 		expect(html).toContain("@keyframes roll");
@@ -147,7 +168,7 @@ describe("calculator.html", () => {
 	});
 
 	it("records every action and rolls back both life totals", () => {
-		for (const type of ["lp", "set", "undo", "rollback"]) {
+		for (const type of ["lp", "undo", "rollback"]) {
 			expect(html).toContain(`type:'${type}'`);
 		}
 		expect(html).toContain("push({type:kind");
