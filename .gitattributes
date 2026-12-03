@@ -1,3 +1,6 @@
 # Resource files must stay byte-identical across platforms: the resource lock
 # hashes their exact contents, so git must never rewrite line endings here.
 nostalgia-resources/** -text
+
+# 计算器是单文件交付物，体积按字节考核：禁止换行转换
+web/duel/calculator.html -text
