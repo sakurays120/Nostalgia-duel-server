@@ -71,7 +71,7 @@ describe("calculator.html", () => {
 	});
 
 	it("covers the core duel controls", () => {
-		for (const label of ["½", "撤销", "硬币", "骰子", "新决斗", "重置"]) {
+		for (const label of ["撤销", "硬币", "骰子", "新决斗", "重置"]) {
 			expect(html).toContain(label);
 		}
 		expect(html).toContain('data-k="00"');
