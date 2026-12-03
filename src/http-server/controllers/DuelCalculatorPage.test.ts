@@ -96,6 +96,13 @@ describe("calculator.html", () => {
 		expect(html).toContain("<div class=\"ops\"><button class=\"kv\">输入</button>");
 	});
 
+	it("shows a large victory dialog that closes on outside click", () => {
+		expect(html).toContain("#bd .w{width:clamp(320px,50vw,720px)");
+		expect(html).toContain("min-height:50vh");
+		expect(html).toContain("#bd h2{font-size:clamp(24px,4vw,56px)");
+		expect(html).toContain("if(e.target===$('#bd'))$('#bd').classList.remove('on')");
+	});
+
 	it("closes the record drawer when clicking outside", () => {
 		expect(html).toContain("document.addEventListener('click'");
 		expect(html).toContain("!e.target.closest('#log')");
@@ -114,7 +121,8 @@ describe("calculator.html", () => {
 		expect(html).toContain(".ops .kv{width:50%");
 	});
 
-	it("treats one or two digit entries as thousands and resets the pad on close", () => {
+	it("switches the unit with the digit count and resets the pad on close", () => {
+		expect(html).toContain("ph=buf.length<=1?'k':'o'");
 		expect(html).toContain("ph==='k'&&raw<100?raw*1000:raw");
 		expect(html).toContain("function resetPad(){buf='';ph='k';sign='-';paintPad()}");
 		expect(html).toContain("function closePad(){$('#pad').classList.remove('on');resetPad()}");

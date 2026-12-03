@@ -84,9 +84,10 @@ html.noanim .rl{transition:none}
 /* 胜负弹窗与提示 */
 #bd{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;place-items:center;z-index:11;text-align:center}
 #bd.on{display:grid}
-#bd .w{background:var(--pn);border:1px solid var(--acc);border-radius:14px;padding:20px 24px;max-width:88vw}
-#bd h2{font-size:20px;color:var(--acc);margin-bottom:6px}
-#bd p{color:var(--mut);font-size:13px;margin-bottom:12px}
+#bd .w{width:clamp(320px,50vw,720px);max-width:92vw;min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.5vh,28px);background:var(--pn);border:2px solid var(--acc);border-radius:18px;padding:clamp(18px,3vh,44px);box-shadow:0 0 60px var(--tubeGlow)}
+#bd h2{font-size:clamp(24px,4vw,56px);color:var(--acc);text-shadow:0 0 18px var(--tubeGlow)}
+#bd p{font-size:clamp(15px,2.2vw,28px);color:var(--mut)}
+#bd button{font-size:clamp(14px,2vw,24px);min-height:clamp(42px,6vh,72px);padding:0 clamp(18px,3vw,44px)}
 #tt{position:fixed;left:50%;top:14%;transform:translate(-50%,-12px);background:var(--pn);border:1px solid var(--acc);border-radius:12px;padding:10px 18px;font-size:18px;font-weight:700;color:var(--acc);opacity:0;pointer-events:none;transition:.18s;z-index:13}
 #tt.on{opacity:1;transform:translate(-50%,0)}
 html[data-flip] .p:first-of-type{transform:rotate(180deg)}
@@ -125,7 +126,6 @@ main{grid-template-columns:1fr minmax(122px,142px) 1fr;grid-template-rows:1fr;ga
 #pv{font-size:19px}
 #log{width:min(310px,82vw)}
 #tt{top:6%;font-size:16px;padding:7px 14px}
-#bd .w{padding:14px 18px}#bd h2{font-size:17px}
 #rot{display:none!important}
 }
 #rot{display:none;position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);align-items:center;gap:8px;background:var(--pn);border:1px solid var(--acc);border-radius:999px;padding:6px 8px 6px 14px;font-size:12px;color:var(--fg);z-index:8;box-shadow:0 6px 20px #0006}
@@ -216,7 +216,7 @@ $('#pad').onclick=e=>{
  if(e.target===$('#pad')||e.target===$('#pc'))return closePad();
  if(e.target.closest('#sg'))return setSign(sign==='+'?'-':'+');
  const k=e.target.closest('[data-k]');
- if(k){const key=k.dataset.k;if(key==='←')buf=buf.slice(0,-1);else if(key==='ok')return applyPad();else buf=(buf+key).slice(0,6);beep(480,.03);return paintPad()}
+ if(k){const key=k.dataset.k;if(key==='←')buf=buf.slice(0,-1);else if(key==='ok')return applyPad();else buf=(buf+key).slice(0,6);ph=buf.length<=1?'k':'o';beep(480,.03);return paintPad()}
  if(e.target.classList.contains('d2'))return setSign('-');
  if(e.target.classList.contains('h2'))return setSign('+');
  if(e.target.closest('#pv')){ph=ph==='k'?'o':'k';return paintPad()}
@@ -250,6 +250,7 @@ $('#fl').onclick=()=>{S.flip^=1;push({type:'set',n:'系统',what:S.flip?'切换�
 $('#mu').onclick=()=>{S.mu^=1;push({type:'set',n:'系统',what:S.mu?'静音':'开启音效'});draw();if(!S.mu)beep(700,.05)};
 function newDuel(){S.lp=[8000,8000];S.log=[];save();$('#bd').classList.remove('on');draw();log()}
 $('#bn').onclick=newDuel;
+$('#bd').onclick=e=>{if(e.target===$('#bd'))$('#bd').classList.remove('on')};
 $('#rs').onclick=()=>{if(confirm('确定重置？将清空名字、记录与设置')){localStorage.removeItem(K);location.reload()}};
 draw();log();
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('noanim')));
