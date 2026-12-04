@@ -58,7 +58,7 @@ describe("calculator.html", () => {
 	const html = readFileSync(CALCULATOR, "utf-8");
 
 	it("stays under the 64KB budget", () => {
-		// 15 款科技背景 + 数字轮 + 键盘 + 动画 + 两张透明 PNG 硬币全部内联
+		// 科技风样式 + 数字轮 + 键盘 + 动画 + 两张透明 PNG 硬币全部内联
 		expect(statSync(CALCULATOR).size).toBeLessThanOrEqual(64 * 1024);
 	});
 
@@ -134,7 +134,7 @@ describe("calculator.html", () => {
 		expect(tools).toContain('id="di" class="dice"');
 		expect(tools).toContain('id="co" class="coin"');
 		expect(html).toContain(".tools .coin{background:#d7b25a");
-		expect(html).toContain(".tools .dice{background:#fff;color:#111");
+		expect(html).toContain(".tools .dice{background:#eaf6ff;color:#0a1c30");
 		expect(html).toContain(".tools #rs{grid-column:span 2;background:#b3261e");
 	});
 
@@ -179,11 +179,12 @@ describe("calculator.html", () => {
 		expect(html).toContain("if(e.target.classList.contains('h2'))return setSign('+')");
 	});
 
-	it("uses translucent panels, tube digits and a living background", () => {
-		expect(html).toContain("--pl:#13131a66");
-		expect(html).toContain("--tube:#ffc861");
-		expect(html).toContain("body::before");
-		expect(html).toContain("@keyframes bgpan");
+	it("uses the neon tech skin with translucent panels and tube digits", () => {
+		expect(html).toContain("--bg:#031024");
+		expect(html).toContain("--tube:#8ff2ff");
+		expect(html).toContain("clip-path:polygon(");
+		expect(html).toContain('content:"LIFE POINT"');
+		expect(html).toContain('content:"DUEL TIME"');
 		expect(html).toContain('class="rl"');
 		expect(html).toContain("translateY(-'+Number(txt[k]||0)+'em)");
 	});
@@ -215,18 +216,15 @@ describe("calculator.html", () => {
 		expect(html).toContain("S.lp=x.lp.slice()");
 	});
 
-	it("ships three switchable themes and a facing-mode toggle", () => {
-		expect(html).toContain('[data-t=k]');
-		expect(html).toContain('[data-t=s]');
+	it("ships one neon tech skin with no theme or background selector", () => {
+		expect(html).toContain('<body data-t="k">');
+		expect(html).not.toContain("暗黑卡背");
+		expect(html).not.toContain("赛事");
+		expect(html).not.toContain('id="th"');
+		expect(html).not.toContain('id="bg"');
+		expect(html).not.toContain("data-bg=");
+		expect(html).not.toContain("@keyframes bgpan");
 		expect(html).toContain("data-flip");
-	});
-
-	it("ships five technology backgrounds per theme", () => {
-		for (const theme of ["d", "k", "s"]) {
-			for (let variant = 1; variant <= 5; variant++) {
-				expect(html).toContain(`[data-bg=${theme}${variant}]`);
-			}
-		}
 	});
 
 	it("lays out three columns on landscape phones and tablets", () => {
