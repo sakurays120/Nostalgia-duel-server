@@ -7,6 +7,25 @@ import { Request, Response } from "express";
 describe("UsageDashboardPageBehavior", () => {
 	const html1103 = renderUsageDashboardPage("1103");
 	const html1109 = renderUsageDashboardPage("1109");
+	const htmlGoat = renderUsageDashboardPage("goat");
+
+	it("shares the leaderboard tabs style, icons and goat shortcuts", () => {
+		for (const html of [html1103, html1109, htmlGoat]) {
+			expect(html).toContain('<nav class="tabs">');
+			expect(html).toContain("scrollbar-width: none");
+			expect(html).toContain(".tabs::-webkit-scrollbar");
+			expect(html).toContain(".ico { display: inline-flex");
+			expect(html).toContain('<i class="ico">房</i>房间列表');
+			expect(html).toContain('<i class="ico">录</i>录像下载');
+			expect(html).toContain('<i class="ico">梯</i>天梯排行');
+			expect(html).toContain('<i class="ico">率</i>使用率');
+		}
+		expect(htmlGoat).toContain('<i class="ico">胜</i>卡组胜率');
+		expect(htmlGoat).toContain('href="/leaderboards/goat/cards" class="tab-btn gold-link"');
+		expect(htmlGoat).toContain('href="/leaderboards/goat/calculator" class="tab-btn"');
+		expect(html1103).not.toContain("/leaderboards/1103/cards");
+		expect(html1103).not.toContain("/leaderboards/1103/calculator");
+	});
 
 	it("renders page with correct format isolation and brand title", () => {
 		expect(html1103).toContain('var FORMAT = "1103";');

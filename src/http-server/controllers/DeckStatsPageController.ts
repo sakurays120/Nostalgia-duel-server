@@ -1,4 +1,7 @@
-import { supportsDeckMatchups } from "@shared/deck/domain/classifier/DeckClassifier";
+import {
+	supportsDeckUsage,
+	supportsDeckMatchups,
+} from "@shared/deck/domain/classifier/DeckClassifier";
 import { Request, Response } from "express";
 
 export function renderDeckStatsPage(formatId: string): string {
@@ -16,6 +19,7 @@ export function renderDeckStatsPage(formatId: string): string {
 			--border: #30363d;
 			--gold: #d29922;
 			--gold-soft: #e3b341;
+			--gold-bright: #f7dd8a;
 			--text: #c9d1d9;
 			--text-bright: #f0f6fc;
 			--muted: #8b949e;
@@ -69,7 +73,18 @@ export function renderDeckStatsPage(formatId: string): string {
 			padding: 0.25rem;
 			border-radius: 8px;
 			border: 1px solid var(--border);
+			/* 菜单过多时可横向滚动，不挤压文字 */
+			overflow-x: auto;
+			overflow-y: hidden;
+			scrollbar-width: none;
+			scrollbar-color: var(--muted) transparent;
+			-webkit-overflow-scrolling: touch;
 		}
+		.tabs::-webkit-scrollbar,
+		.table-container::-webkit-scrollbar {
+			display: none;
+		}
+		.ico { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; margin-right: 4px; border: 1px solid currentColor; font-size: 10px; font-weight: 700; font-style: normal; line-height: 1; vertical-align: middle; }
 		.tab-btn {
 			background: transparent;
 			border: none;
@@ -90,6 +105,14 @@ export function renderDeckStatsPage(formatId: string): string {
 		.tab-btn.active {
 			background: var(--primary);
 			color: #fff;
+		}
+		/* 卡片查询入口：金色强调，悬停再提亮一档 */
+		.tab-btn.gold-link {
+			color: var(--gold-soft);
+		}
+		.tab-btn.gold-link:hover {
+			color: var(--gold-bright);
+			text-shadow: 0 0 12px rgba(245, 215, 110, 0.35);
 		}
 		main {
 			flex: 1;
@@ -332,11 +355,13 @@ export function renderDeckStatsPage(formatId: string): string {
 			<span class="badge">${formatId} 专区</span>
 		</div>
 		<nav class="tabs">
-			<a href="/leaderboards/${formatId}?tab=rooms" class="tab-btn">房间列表</a>
-			<a href="/leaderboards/${formatId}?tab=replays" class="tab-btn">录像下载</a>
-			<a href="/leaderboards/${formatId}?tab=ladder" class="tab-btn">天梯排行</a>
-			<a href="/leaderboards/${formatId}/usage" class="tab-btn">使用率</a>
-			<a href="/leaderboards/${formatId}/deck-stats" class="tab-btn active">卡组胜率</a>
+			<a href="/leaderboards/${formatId}?tab=rooms" class="tab-btn"><i class="ico">房</i>房间列表</a>
+			<a href="/leaderboards/${formatId}?tab=replays" class="tab-btn"><i class="ico">录</i>录像下载</a>
+			<a href="/leaderboards/${formatId}?tab=ladder" class="tab-btn"><i class="ico">梯</i>天梯排行</a>
+			${supportsDeckUsage(formatId) ? `<a href="/leaderboards/${formatId}/usage" class="tab-btn"><i class="ico">率</i>使用率</a>` : ""}
+			<a href="/leaderboards/${formatId}/deck-stats" class="tab-btn active"><i class="ico">胜</i>卡组胜率</a>
+			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/cards" class="tab-btn gold-link"><i class="ico">查</i>查卡器</a>` : ""}
+			${formatId === "goat" ? `<a href="/leaderboards/${formatId}/calculator" class="tab-btn"><i class="ico">算</i>决斗计算器</a>` : ""}
 		</nav>
 	</header>
 

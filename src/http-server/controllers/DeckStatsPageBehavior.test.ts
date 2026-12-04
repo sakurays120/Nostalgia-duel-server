@@ -20,8 +20,25 @@ describe("DeckStatsPageBehavior", () => {
 			expect(html1109).toContain("/leaderboards/1109/usage");
 			expect(html1109).toContain("/leaderboards/1109/deck-stats");
 			expect(html1109).toMatch(
-				/<a[^>]*href="\/leaderboards\/1109\/deck-stats"[^>]*class="[^"]*active[^"]*"[^>]*>卡组胜率<\/a>/,
+				/<a[^>]*href="\/leaderboards\/1109\/deck-stats"[^>]*class="[^"]*active[^"]*"[^>]*><i class="ico">胜<\/i>卡组胜率<\/a>/,
 			);
+		});
+
+		it("shares the leaderboard tabs style, icons and goat shortcuts", () => {
+			const htmlGoat = renderDeckStatsPage("goat");
+			for (const html of [html1109, htmlGoat]) {
+				expect(html).toContain('<nav class="tabs">');
+				expect(html).toContain("scrollbar-width: none");
+				expect(html).toContain(".tabs::-webkit-scrollbar");
+				expect(html).toContain(".ico { display: inline-flex");
+				expect(html).toContain('<i class="ico">房</i>房间列表');
+				expect(html).toContain('<i class="ico">录</i>录像下载');
+				expect(html).toContain('<i class="ico">梯</i>天梯排行');
+				expect(html).toContain('<i class="ico">率</i>使用率');
+				expect(html).toContain('<i class="ico">胜</i>卡组胜率');
+			}
+			expect(htmlGoat).toContain('href="/leaderboards/goat/cards" class="tab-btn gold-link"');
+			expect(htmlGoat).toContain('href="/leaderboards/goat/calculator" class="tab-btn"');
 		});
 
 		it("interlinks with LeaderboardPage and UsageDashboardPage on 1109, but isolates 1103", () => {
