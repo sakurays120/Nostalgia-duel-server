@@ -1,8 +1,8 @@
 diff --git a/common.h b/common.h
-index f04e836..35bae53 100644
+index f04e836..2e43350 100644
 --- a/common.h
 +++ b/common.h
-@@ -439,13 +439,16 @@ enum LuaParamType : int32_t {
+@@ -439,13 +439,17 @@ enum LuaParamType : int32_t {
  //Options
  #define DUEL_TEST_MODE			0x01
  #define DUEL_ATTACK_FIRST_TURN	0x02
@@ -17,6 +17,7 @@ index f04e836..35bae53 100644
 +#define DUEL_DESTROY_ZERO_ATK_TIE	0x200
 +#define DUEL_CHANGE_STOLEN_SUMMON_POSITION	0x400
 +#define DUEL_ORDER_FORCED_TRIGGERS	0x800
++#define DUEL_GOAT_END_PHASE_DISCARD_RESPONSE	0x1000
  
  //Activity
  #define ACTIVITY_SUMMON			1
@@ -163,7 +164,7 @@ index 79e3cb5..c356385 100644
  				pcard->unequip();
  			if(trapmonster) {
 diff --git a/processor.cpp b/processor.cpp
-index d27f4d1..f58c897 100644
+index d27f4d1..fc313cb 100644
 --- a/processor.cpp
 +++ b/processor.cpp
 @@ -904,6 +904,7 @@ void field::raise_event(card* event_card, uint32_t event_code, effect* reason_ef
@@ -190,7 +191,17 @@ index d27f4d1..f58c897 100644
  	core.single_event.push_back(new_event);
  }
  int32_t field::check_event(uint32_t code, tevent * pe) {
-@@ -1311,7 +1314,9 @@ int32_t field::process_point_event(int16_t step, int32_t skip_trigger, int32_t s
+@@ -1266,7 +1269,8 @@ int32_t field::process_phase_event(int16_t step, int32_t phase) {
+ 		return FALSE;
+ 	}
+ 	case 22: {
+-		core.hand_adjusted = TRUE;
++		// GOAT keeps the End Phase and its response windows open after the discard.
++		core.hand_adjusted = !(core.duel_options & DUEL_GOAT_END_PHASE_DISCARD_RESPONSE);
+ 		add_process(PROCESSOR_POINT_EVENT, 0, 0, 0, 0, 0);
+ 		core.units.begin()->step = -1;
+ 		core.units.begin()->arg2 = 0;
+@@ -1311,7 +1315,9 @@ int32_t field::process_point_event(int16_t step, int32_t skip_trigger, int32_t s
  		return FALSE;
  	}
  	case 2: {
@@ -201,7 +212,7 @@ index d27f4d1..f58c897 100644
  		core.select_chains.clear();
  		for (auto clit = core.new_fchain_s.begin(); clit != core.new_fchain_s.end(); ) {
  			effect* peffect = clit->triggering_effect;
-@@ -1325,7 +1330,13 @@ int32_t field::process_point_event(int16_t step, int32_t skip_trigger, int32_t s
+@@ -1325,7 +1331,13 @@ int32_t field::process_point_event(int16_t step, int32_t skip_trigger, int32_t s
  			uint8_t tp = clit->triggering_player;
  			if(check_trigger_effect(*clit) && peffect->is_chainable(tp)
  				&& peffect->is_activateable(tp, clit->evt, !peffect->is_flag(EFFECT_FLAG_ACTIVATE_CONDITION))) {
@@ -216,7 +227,7 @@ index d27f4d1..f58c897 100644
  					clit->flag |= CHAIN_FORCED;
  					core.select_chains.push_back(*clit);
  				}
-@@ -1341,18 +1352,13 @@ int32_t field::process_point_event(int16_t step, int32_t skip_trigger, int32_t s
+@@ -1341,18 +1353,13 @@ int32_t field::process_point_event(int16_t step, int32_t skip_trigger, int32_t s
  		} else if(core.select_chains.size() == 1) {
  			returns.ivalue[0] = 0;
  		} else {
@@ -237,7 +248,7 @@ index d27f4d1..f58c897 100644
  			return FALSE;
  		}
  		chain newchain = core.select_chains[returns.ivalue[0]];
-@@ -1821,6 +1827,9 @@ int32_t field::process_quick_effect(int16_t step, int32_t skip_freechain, uint8_
+@@ -1821,6 +1828,9 @@ int32_t field::process_quick_effect(int16_t step, int32_t skip_freechain, uint8_
  	return TRUE;
  }
  int32_t field::process_instant_event() {
@@ -247,7 +258,7 @@ index d27f4d1..f58c897 100644
  	if (core.queue_event.size() == 0)
  		return TRUE;
  	chain newchain;
-@@ -2767,6 +2776,18 @@ int32_t field::process_battle_command(uint16_t step) {
+@@ -2767,6 +2777,18 @@ int32_t field::process_battle_command(uint16_t step) {
  			core.units.begin()->step = 18;
  			return FALSE;
  		}
@@ -266,7 +277,7 @@ index d27f4d1..f58c897 100644
  		card_vector cv;
  		get_attack_target(core.attacker, &cv, core.chain_attack);
  		if(!cv.size() && !core.attacker->direct_attackable) {
-@@ -3406,7 +3427,8 @@ void field::calculate_battle_damage(effect** pdamchange, card** preason_card, ui
+@@ -3406,7 +3428,8 @@ void field::calculate_battle_damage(effect** pdamchange, card** preason_card, ui
  				reason_card = core.attack_target;
  				bd[0] = TRUE;
  			} else {

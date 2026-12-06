@@ -10,7 +10,10 @@ import {
 	type YGOProMsgBase,
 } from "ygopro-msg-encode";
 
-import { GOAT_ORDER_FORCED_TRIGGERS } from "@shared/room/domain/GoatDuelOptions";
+import {
+	GOAT_END_PHASE_DISCARD_RESPONSE,
+	GOAT_ORDER_FORCED_TRIGGERS,
+} from "@shared/room/domain/GoatDuelOptions";
 import { createDuelCoreWrapper } from "@ygopro/ocgcore-worker/duel-core";
 import { YGOProCardSearchRepository } from "@ygopro/card/infrastructure/YGOProCardSearchRepository";
 import type { NostalgiaFormatId } from "@ygopro/room/domain/NostalgiaFormat";
@@ -69,6 +72,8 @@ interface GoatEngineVersion {
 	since: number | null;
 	/** Path relative to vendor/goat-core. */
 	wasmFile: string;
+	/** Rule bits enabled when this engine is selected explicitly. */
+	ruleOptions?: number;
 }
 
 const LEGACY_GOAT_ENGINE_VERSIONS: GoatEngineVersion[] = [
@@ -86,20 +91,33 @@ const LEGACY_GOAT_ENGINE_VERSIONS: GoatEngineVersion[] = [
 	},
 ];
 
-const DEFAULT_GOAT_ENGINE: GoatEngineVersion = {
+const FORCED_TRIGGER_ORDER_GOAT_ENGINE: GoatEngineVersion = {
 	id: "20261130",
-	label: "当前（按触发先后排列强制效果）",
+	label: "旧版（按触发先后排列强制效果）",
+	since: null,
+	wasmFile: "versions/libocgcore-20261130.wasm",
+	ruleOptions: GOAT_ORDER_FORCED_TRIGGERS,
+};
+
+const DEFAULT_GOAT_ENGINE: GoatEngineVersion = {
+	id: "20261206",
+	label: "当前（可响应结束阶段手牌调整）",
 	since: null,
 	wasmFile: "libocgcore.wasm",
+	ruleOptions: GOAT_ORDER_FORCED_TRIGGERS | GOAT_END_PHASE_DISCARD_RESPONSE,
 };
-const GOAT_ENGINE_VERSIONS = [...LEGACY_GOAT_ENGINE_VERSIONS, DEFAULT_GOAT_ENGINE];
+const GOAT_ENGINE_VERSIONS = [
+	...LEGACY_GOAT_ENGINE_VERSIONS,
+	FORCED_TRIGGER_ORDER_GOAT_ENGINE,
+	DEFAULT_GOAT_ENGINE,
+];
 
 export function listGoatEngineVersions(): { id: string; label: string }[] {
 	return GOAT_ENGINE_VERSIONS.map(({ id, label }) => ({ id, label }));
 }
 
 /**
- * Uses the replay rule bit for the current build. Older recordings are
+ * Uses the replay rule bits for versioned builds. Older recordings are
  * matched to the legacy engine by their duel start time.
  */
 function resolveGoatEngineVersion(
@@ -117,7 +135,8 @@ function resolveGoatEngineVersion(
 		}
 		return version;
 	}
-	if (duelOptions & GOAT_ORDER_FORCED_TRIGGERS) return DEFAULT_GOAT_ENGINE;
+	if (duelOptions & GOAT_END_PHASE_DISCARD_RESPONSE) return DEFAULT_GOAT_ENGINE;
+	if (duelOptions & GOAT_ORDER_FORCED_TRIGGERS) return FORCED_TRIGGER_ORDER_GOAT_ENGINE;
 	if (startedAtSec && startedAtSec > 0) {
 		let chosen = LEGACY_GOAT_ENGINE_VERSIONS[0]!;
 		for (const version of LEGACY_GOAT_ENGINE_VERSIONS) {
@@ -390,9 +409,7 @@ export async function simulateReplayPlayback(
 		}
 		loadDeck(duel, yrp.hostDeck, 0);
 		loadDeck(duel, yrp.clientDeck, 1);
-		const duelOptions = engine === DEFAULT_GOAT_ENGINE
-			? yrp.opt | GOAT_ORDER_FORCED_TRIGGERS
-			: yrp.opt;
+		const duelOptions = yrp.opt | (engine?.ruleOptions ?? 0);
 		duel.startDuel(duelOptions);
 
 		const { messages, truncated: ranOutOfResponses } = driveDuel(duel, yrp.responses);
