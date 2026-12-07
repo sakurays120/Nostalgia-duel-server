@@ -11,6 +11,7 @@ import {
 } from "ygopro-msg-encode";
 
 import {
+	GOAT_DAMAGE_SUBSTEPS,
 	GOAT_END_PHASE_DISCARD_RESPONSE,
 	GOAT_ORDER_FORCED_TRIGGERS,
 	GOAT_PRESERVE_TRIGGERING_STATE,
@@ -107,17 +108,24 @@ const END_PHASE_DISCARD_GOAT_ENGINE: GoatEngineVersion = {
 	wasmFile: "libocgcore.wasm",
 	ruleOptions: GOAT_ORDER_FORCED_TRIGGERS | GOAT_END_PHASE_DISCARD_RESPONSE,
 };
-const DEFAULT_GOAT_ENGINE: GoatEngineVersion = {
+const PRESERVE_TRIGGERING_STATE_GOAT_ENGINE: GoatEngineVersion = {
 	...END_PHASE_DISCARD_GOAT_ENGINE,
 	id: "20261206-trigger-location",
 	label: "连锁中判定触发并另开处理（无论在哪）",
 	ruleOptions:
 		GOAT_ORDER_FORCED_TRIGGERS | GOAT_END_PHASE_DISCARD_RESPONSE | GOAT_PRESERVE_TRIGGERING_STATE,
 };
+const DEFAULT_GOAT_ENGINE: GoatEngineVersion = {
+	...PRESERVE_TRIGGERING_STATE_GOAT_ENGINE,
+	id: "20261207-damage-substeps",
+	label: "GOAT 六段伤害步骤",
+	ruleOptions: (PRESERVE_TRIGGERING_STATE_GOAT_ENGINE.ruleOptions ?? 0) | GOAT_DAMAGE_SUBSTEPS,
+};
 const GOAT_ENGINE_VERSIONS = [
 	...LEGACY_GOAT_ENGINE_VERSIONS,
 	FORCED_TRIGGER_ORDER_GOAT_ENGINE,
 	END_PHASE_DISCARD_GOAT_ENGINE,
+	PRESERVE_TRIGGERING_STATE_GOAT_ENGINE,
 	DEFAULT_GOAT_ENGINE,
 ];
 
@@ -141,7 +149,8 @@ function resolveGoatEngineVersion(
 		}
 		return version;
 	}
-	if (duelOptions & GOAT_PRESERVE_TRIGGERING_STATE) return DEFAULT_GOAT_ENGINE;
+	if (duelOptions & GOAT_DAMAGE_SUBSTEPS) return DEFAULT_GOAT_ENGINE;
+	if (duelOptions & GOAT_PRESERVE_TRIGGERING_STATE) return PRESERVE_TRIGGERING_STATE_GOAT_ENGINE;
 	if (duelOptions & GOAT_END_PHASE_DISCARD_RESPONSE) return END_PHASE_DISCARD_GOAT_ENGINE;
 	if (duelOptions & GOAT_ORDER_FORCED_TRIGGERS) return FORCED_TRIGGER_ORDER_GOAT_ENGINE;
 	if (startedAtSec && startedAtSec > 0) {
@@ -413,9 +422,10 @@ export async function simulateReplayPlayback(
 		}
 		loadDeck(duel, yrp.hostDeck, 0);
 		loadDeck(duel, yrp.clientDeck, 1);
-		// The two most recent versions share a WASM. When replaying with a
-		// selected Goat version, let that version control its new rule bit.
-		const recordedOptions = engine ? yrp.opt & ~GOAT_PRESERVE_TRIGGERING_STATE : yrp.opt;
+		// These engines share a WASM. The selected version controls these rule bits.
+		const recordedOptions = engine
+			? yrp.opt & ~(GOAT_PRESERVE_TRIGGERING_STATE | GOAT_DAMAGE_SUBSTEPS)
+			: yrp.opt;
 		const duelOptions = recordedOptions | (engine?.ruleOptions ?? 0);
 		duel.startDuel(duelOptions);
 

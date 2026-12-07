@@ -1,6 +1,7 @@
 import { HostInfo } from "ygopro-msg-encode";
 import { OcgcoreDuelOptionFlag } from "koishipro-core.js";
 import {
+	GOAT_DAMAGE_SUBSTEPS,
 	GOAT_END_PHASE_DISCARD_RESPONSE,
 	GOAT_ORDER_FORCED_TRIGGERS,
 	GOAT_PRESERVE_TRIGGERING_STATE,
@@ -37,7 +38,8 @@ export function calculateDuelOptions(hostinfo: HostInfo, formatId?: NostalgiaFor
 			CHANGE_STOLEN_SUMMON_POSITION |
 			GOAT_ORDER_FORCED_TRIGGERS |
 			GOAT_END_PHASE_DISCARD_RESPONSE |
-			GOAT_PRESERVE_TRIGGERING_STATE;
+			GOAT_PRESERVE_TRIGGERING_STATE |
+			GOAT_DAMAGE_SUBSTEPS;
 	}
 
 	return opt;
