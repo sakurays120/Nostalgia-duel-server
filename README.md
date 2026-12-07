@@ -2,6 +2,22 @@
 
 `goat-rule1` 是面向 YGOPro 客户端的独立 GOAT 服务端分支。赛制采用 2005 年 4 月 TCG 禁限卡表 `2005.4.1 W/O Exarion`、大师规则 1、8000 LP 和三局两胜制，支持局间换备、观战、录像和可选的排位天梯。GOAT 卡池白名单包含 1,740 个卡号，其中 1,718 个可入组。详见 [GOAT 卡池与资源说明](./nostalgia-resources/ygopro/formats/goat/README.md)。
 
+## 最近已完成的修改
+
+以下按 2026 年 12 月 1 日至 7 日已纳入 `goat-rule1` 的提交整理。代码链接指向提交时的完整差异，实际运行版本以部署的提交为准。
+
+| 日期 | 修改部分 | 已实现内容 | 代码查阅 |
+| --- | --- | --- | --- |
+| 2026-12-07 | 伤害步骤与录像兼容 | 加入 GOAT 六个伤害子步骤的处理时序。战斗伤害诱发先独立结算，再处理反转效果。补充伤害计算时的发动顺序、每段连锁限制和录像规则位，保留历史核心供旧录像回放。 | [587d054](https://github.com/sakurays120/Nostalgia-duel-server/commit/587d05431265f0a429c3d884bedd6c29858b48de) · [09f39de](https://github.com/sakurays120/Nostalgia-duel-server/commit/09f39ded92ccbbca8ae1c2bd39f1df3435517fd4) |
+| 2026-12-06 | 诱发效果的触发状态 | 保留公开区域怪兽效果满足条件时的区域、表示形式和玩家信息，覆盖翻开后回手或重新盖放、暗杀者送墓后回到卡组顶等场景。 | [1bb909a](https://github.com/sakurays120/Nostalgia-duel-server/commit/1bb909af621294f7358fe89287e00a69450719a1) |
+| 2026-12-06 | 结束阶段手牌调整 | 因手牌上限弃牌后开放响应，支持相关卡片发动及后续诱发效果，处理完毕后重新检查手牌上限。 | [fc19fb4](https://github.com/sakurays120/Nostalgia-duel-server/commit/fc19fb422af462cecc96cbdb40cb6b9aad29ad49) |
+| 2026-12-03～04 | 决斗计算器 | 新增单文件计算器并接入 GOAT 导航，加入 LP 输入、硬币、骰子、记录回滚、自定义数字键盘、格式选择和查卡功能，统一为霓虹科技样式。 | [783d022](https://github.com/sakurays120/Nostalgia-duel-server/commit/783d022cacf63a2623f5156ac6943a8b6ae747e0) · [ae95dbe](https://github.com/sakurays120/Nostalgia-duel-server/commit/ae95dbe55689807b509a45bfaf15314f9b61f486) · [dce79e5](https://github.com/sakurays120/Nostalgia-duel-server/commit/dce79e5678a0c60790a7652c73e9755cd7e06902) · [7f6be52](https://github.com/sakurays120/Nostalgia-duel-server/commit/7f6be5254c288b1b07cce74ce658b34af29f981d) |
+| 2026-12-03～04 | 查卡与排行榜导航 | 加入卡片规则查询接口、搜索列表和详情页面，补全中文规则字段与卡名，支持详情中英切换，调整移动端导航和使用率、卡组胜率页面的入口样式。 | [d279792](https://github.com/sakurays120/Nostalgia-duel-server/commit/d2797922dc895de054e3dfa6a99cd1ada537901c) · [5bcf9e6](https://github.com/sakurays120/Nostalgia-duel-server/commit/5bcf9e63e82cc05836a68463c97738ed9601cbd6) · [16488ab](https://github.com/sakurays120/Nostalgia-duel-server/commit/16488abe02321e874b8f6fd8a0df15eece5c8c1e) · [8735d3e](https://github.com/sakurays120/Nostalgia-duel-server/commit/8735d3e0c9a5ec5082416edbe83f15bfdd140ba5) · [955ae41](https://github.com/sakurays120/Nostalgia-duel-server/commit/955ae4126983401f64ab9a0e363ab3fa517abab8) · [d436ec8](https://github.com/sakurays120/Nostalgia-duel-server/commit/d436ec89c0f0bb25dcf3c0fd2b51ac8860e0d186) |
+| 2026-12-01～03 | 网页录像播放 | 调整播放页面和场地区域显示，修正区域归属与守备表示方向，卡组和额外卡组使用卡背及数量显示，卡图统一读取本地 GOAT 资源。 | [7c630f0](https://github.com/sakurays120/Nostalgia-duel-server/commit/7c630f0acacab2bd2428d7095989574b9c7d643d) · [b175813](https://github.com/sakurays120/Nostalgia-duel-server/commit/b175813adf176094454d14a0dc308206db006be5) · [a6b2aaa](https://github.com/sakurays120/Nostalgia-duel-server/commit/a6b2aaa800ca14f89a9b20f6f121f4943a5f5354) · [ccdeac4](https://github.com/sakurays120/Nostalgia-duel-server/commit/ccdeac47d051783eb40725c7a23a7c068023cc14) · [e3de234](https://github.com/sakurays120/Nostalgia-duel-server/commit/e3de234cec6a77c081bdfc0002ff1f95aa41ca71) |
+| 2026-12-01～03 | 资源锁与默认环境 | 默认环境统一为 GOAT，升级 GOAT 资源锁格式并调整 2011 校验，固定资源文件的换行方式以保证跨平台哈希一致。 | [63ba0f8](https://github.com/sakurays120/Nostalgia-duel-server/commit/63ba0f82857aed2996a34770a4758aeb0a0ad1f5) · [7e7d808](https://github.com/sakurays120/Nostalgia-duel-server/commit/7e7d808c5e5c7fbfc6b266515dae63ea127a8a1a) · [af5fc91](https://github.com/sakurays120/Nostalgia-duel-server/commit/af5fc9135cc7060fc0ec92ef4ccfefd1d1d48d07) |
+
+完整历史见 [goat-rule1 提交记录](https://github.com/sakurays120/Nostalgia-duel-server/commits/goat-rule1)。
+
 ## 玩家接入
 
 使用兼容协议版本 `0x1362` 的 YGOPro 客户端。主机地址与端口以服务器公告为准。自行部署时，默认决斗端口为 TCP `706` 或 WebSocket `4002`。
