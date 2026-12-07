@@ -6,8 +6,11 @@ import {
 	BattleCmdType,
 	IdleCmdType,
 	OcgcoreScriptConstants as C,
+	YGOProMsgChainEnd,
+	YGOProMsgChaining,
 	YGOProMsgDamage,
 	YGOProMsgDamageStepStart,
+	YGOProMsgHint,
 	YGOProMsgNewTurn,
 	YGOProMsgPayLpCost,
 } from "ygopro-msg-encode";
@@ -42,6 +45,176 @@ function finishBattle(duel: HistoricalTestDuel, format: "goat" | undefined) {
 }
 
 describe("GOAT battle rulings on the bundled WASM", () => {
+	it("resolves battle damage triggers before the flip effect chain", async () => {
+		const airknight = 18036057;
+		const manEaterBug = 54652250;
+		await withDuel((duel) => {
+			duel.place(1, { mzone: [{ code: airknight }] });
+			duel.place(0, {
+				mzone: [{ code: manEaterBug, position: C.POS_FACEDOWN_DEFENSE }],
+			});
+			duel.battleAction = (msg) => {
+				const attacker = msg.attackableCards[0];
+				return attacker
+					? msg.prepareResponse(BattleCmdType.ATTACK, attacker)
+					: msg.prepareResponse(BattleCmdType.TO_EP);
+			};
+			const messages = finishBattle(duel, GOAT);
+			const timing = messages.flatMap((msg): (number | string)[] => {
+				if (msg instanceof YGOProMsgDamage) return ["damage"];
+				if (msg instanceof YGOProMsgChaining) return [msg.code];
+				if (msg instanceof YGOProMsgChainEnd) return ["chain end"];
+				return [];
+			});
+			expect(timing).toEqual(["damage", airknight, "chain end", manEaterBug, "chain end"]);
+		});
+	});
+
+	it("does not offer My Body as a Shield against a flip effect in the damage step", async () => {
+		const shield = 69279219;
+		await withDuel((duel) => {
+			duel.place(1, { mzone: [{ code: BLUE_EYES }], szone: [{ code: shield }] });
+			duel.place(0, { mzone: [{ code: 54652250, position: C.POS_FACEDOWN_DEFENSE }] });
+			const offered: number[] = [];
+			duel.selectChainIndex = (msg) => {
+				offered.push(...msg.chains.map((card) => card.code));
+				return null;
+			};
+			duel.battleAction = (msg) => {
+				const attacker = msg.attackableCards[0];
+				return attacker
+					? msg.prepareResponse(BattleCmdType.ATTACK, attacker)
+					: msg.prepareResponse(BattleCmdType.TO_EP);
+			};
+			const messages = finishBattle(duel, GOAT);
+			expect(
+				messages.some((msg) => msg instanceof YGOProMsgChaining && msg.code === 54652250),
+			).toBe(true);
+			expect(offered).not.toContain(shield);
+			expect(duel.queryFieldCount(1, C.LOCATION_GRAVE)).toBe(1);
+		});
+	});
+
+	it("can negate Cross Counter but cannot start a second chain before damage calculation", async () => {
+		const crossCounter = 37083210;
+		const sevenTools = 3819470;
+		await withDuel((duel) => {
+			duel.place(1, { mzone: [{ code: 62651957 }], szone: [{ code: sevenTools }] });
+			duel.place(0, {
+				mzone: [{ code: 13039848, position: C.POS_FACEDOWN_DEFENSE }],
+				szone: [{ code: crossCounter }, { code: crossCounter }],
+			});
+			duel.battleAction = (msg) => {
+				const attacker = msg.attackableCards[0];
+				return attacker
+					? msg.prepareResponse(BattleCmdType.ATTACK, attacker)
+					: msg.prepareResponse(BattleCmdType.TO_EP);
+			};
+			duel.selectChainIndex = (msg) => {
+				const index = msg.chains.findIndex(
+					(card) => card.code === crossCounter || card.code === sevenTools,
+				);
+				return index < 0 ? null : index;
+			};
+			const messages = finishBattle(duel, GOAT);
+			expect(messages.filter((msg) => msg instanceof YGOProMsgChaining)).toMatchObject([
+				{ code: crossCounter, chainCount: 1 },
+				{ code: sevenTools, chainCount: 2 },
+			]);
+			const chainEnd = messages.findIndex((msg) => msg instanceof YGOProMsgChainEnd);
+			const damageCalculation = messages.findIndex(
+				(msg) => msg instanceof YGOProMsgHint && msg.type === 1 && msg.desc === 42,
+			);
+			expect(chainEnd).toBeGreaterThanOrEqual(0);
+			expect(damageCalculation).toBeGreaterThan(chainEnd);
+		});
+	});
+
+	it("closes damage calculation after the activation of Limiter Removal is negated", async () => {
+		const xHeadCannon = 62651957;
+		const airknight = 18036057;
+		const limiterRemoval = 23171610;
+		const solemnJudgment = 41420027;
+		await withDuel((duel) => {
+			duel.place(1, {
+				mzone: [{ code: xHeadCannon }],
+				szone: [{ code: limiterRemoval }, { code: limiterRemoval }],
+			});
+			duel.place(0, { mzone: [{ code: airknight }], szone: [{ code: solemnJudgment }] });
+			duel.battleAction = (msg) => {
+				const attacker = msg.attackableCards[0];
+				return attacker
+					? msg.prepareResponse(BattleCmdType.ATTACK, attacker)
+					: msg.prepareResponse(BattleCmdType.TO_EP);
+			};
+			let calculatingDamage = false;
+			duel.selectChainIndex = (msg) => {
+				if (!calculatingDamage) return null;
+				const index = msg.chains.findIndex(
+					(card) => card.code === limiterRemoval || card.code === solemnJudgment,
+				);
+				return index < 0 ? null : index;
+			};
+			duel.start(1, GOAT);
+			const messages = duel.runUntil((msg) => {
+				if (msg instanceof YGOProMsgHint && msg.type === 1 && msg.desc === 42) {
+					calculatingDamage = true;
+				}
+				return msg instanceof YGOProMsgNewTurn && duel.turn >= 4;
+			});
+			const timing = messages.flatMap((msg): (number | string)[][] => {
+				if (msg instanceof YGOProMsgChaining) return [[msg.code, msg.chainCount]];
+				if (msg instanceof YGOProMsgChainEnd) return [["chain end"]];
+				if (msg instanceof YGOProMsgDamage) return [["damage"]];
+				return [];
+			});
+			expect(timing).toEqual([
+				[limiterRemoval, 1],
+				[solemnJudgment, 2],
+				["chain end"],
+				["damage"],
+				[airknight, 1],
+				["chain end"],
+			]);
+			expect(duel.queryFieldCount(1, C.LOCATION_MZONE)).toBe(0);
+			expect(duel.queryFieldCount(0, C.LOCATION_MZONE)).toBe(1);
+		});
+	});
+
+	it("can chain Limiter Removal to Injection Fairy Lily during damage calculation", async () => {
+		const injectionFairyLily = 79575620;
+		const limiterRemoval = 23171610;
+		await withDuel((duel) => {
+			duel.place(1, { mzone: [{ code: 62651957 }], szone: [{ code: limiterRemoval }] });
+			duel.place(0, { mzone: [{ code: injectionFairyLily }] });
+			duel.battleAction = (msg) => {
+				const attacker = msg.attackableCards[0];
+				return attacker
+					? msg.prepareResponse(BattleCmdType.ATTACK, attacker)
+					: msg.prepareResponse(BattleCmdType.TO_EP);
+			};
+			let calculatingDamage = false;
+			duel.selectChainIndex = (msg) => {
+				if (!calculatingDamage) return null;
+				const index = msg.chains.findIndex(
+					(card) => card.code === injectionFairyLily || card.code === limiterRemoval,
+				);
+				return index < 0 ? null : index;
+			};
+			duel.start(1, GOAT);
+			const messages = duel.runUntil((msg) => {
+				if (msg instanceof YGOProMsgHint && msg.type === 1 && msg.desc === 42) {
+					calculatingDamage = true;
+				}
+				return msg instanceof YGOProMsgNewTurn && duel.turn >= 4;
+			});
+			expect(messages.filter((msg) => msg instanceof YGOProMsgChaining)).toMatchObject([
+				{ code: injectionFairyLily, chainCount: 1 },
+				{ code: limiterRemoval, chainCount: 2 },
+			]);
+		});
+	});
+
 	it.each([
 		[GOAT, C.POS_FACEUP_ATTACK, 0],
 		[GOAT, C.POS_FACEUP_DEFENSE, 1],

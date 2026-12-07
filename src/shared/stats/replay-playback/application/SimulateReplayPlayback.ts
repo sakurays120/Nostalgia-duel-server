@@ -11,8 +11,10 @@ import {
 } from "ygopro-msg-encode";
 
 import {
+	GOAT_DAMAGE_SUBSTEPS,
 	GOAT_END_PHASE_DISCARD_RESPONSE,
 	GOAT_ORDER_FORCED_TRIGGERS,
+	GOAT_PRESERVE_TRIGGERING_STATE,
 } from "@shared/room/domain/GoatDuelOptions";
 import { createDuelCoreWrapper } from "@ygopro/ocgcore-worker/duel-core";
 import { YGOProCardSearchRepository } from "@ygopro/card/infrastructure/YGOProCardSearchRepository";
@@ -63,8 +65,8 @@ export class ReplayPlaybackError extends Error {
 // The goat core (vendor/goat-core/libocgcore.wasm) is rebuilt whenever rulings
 // are patched. A replay recorded under an older engine only replays correctly
 // under that same build — the recorded responses encode the old ruling flow.
-// Whenever the wasm is rebuilt, archive the previous file under
-// vendor/goat-core/versions/ and register it here so old replays keep working.
+// Older builds live under vendor/goat-core/versions. Versions may share a
+// build when the duel options fully select the recorded behavior.
 interface GoatEngineVersion {
 	id: string;
 	label: string;
@@ -99,16 +101,32 @@ const FORCED_TRIGGER_ORDER_GOAT_ENGINE: GoatEngineVersion = {
 	ruleOptions: GOAT_ORDER_FORCED_TRIGGERS,
 };
 
-const DEFAULT_GOAT_ENGINE: GoatEngineVersion = {
+const END_PHASE_DISCARD_GOAT_ENGINE: GoatEngineVersion = {
 	id: "20261206",
-	label: "当前（可响应结束阶段手牌调整）",
+	label: "旧版（可响应结束阶段手牌调整）",
 	since: null,
-	wasmFile: "libocgcore.wasm",
+	wasmFile: "versions/libocgcore-20261206.wasm",
 	ruleOptions: GOAT_ORDER_FORCED_TRIGGERS | GOAT_END_PHASE_DISCARD_RESPONSE,
+};
+const PRESERVE_TRIGGERING_STATE_GOAT_ENGINE: GoatEngineVersion = {
+	...END_PHASE_DISCARD_GOAT_ENGINE,
+	id: "20261206-trigger-location",
+	wasmFile: "libocgcore.wasm",
+	label: "连锁中判定触发并另开处理（无论在哪）",
+	ruleOptions:
+		GOAT_ORDER_FORCED_TRIGGERS | GOAT_END_PHASE_DISCARD_RESPONSE | GOAT_PRESERVE_TRIGGERING_STATE,
+};
+const DEFAULT_GOAT_ENGINE: GoatEngineVersion = {
+	...PRESERVE_TRIGGERING_STATE_GOAT_ENGINE,
+	id: "20261207-damage-substeps",
+	label: "GOAT 六段伤害步骤",
+	ruleOptions: (PRESERVE_TRIGGERING_STATE_GOAT_ENGINE.ruleOptions ?? 0) | GOAT_DAMAGE_SUBSTEPS,
 };
 const GOAT_ENGINE_VERSIONS = [
 	...LEGACY_GOAT_ENGINE_VERSIONS,
 	FORCED_TRIGGER_ORDER_GOAT_ENGINE,
+	END_PHASE_DISCARD_GOAT_ENGINE,
+	PRESERVE_TRIGGERING_STATE_GOAT_ENGINE,
 	DEFAULT_GOAT_ENGINE,
 ];
 
@@ -128,14 +146,13 @@ function resolveGoatEngineVersion(
 	if (requestedId) {
 		const version = GOAT_ENGINE_VERSIONS.find((item) => item.id === requestedId);
 		if (!version) {
-			throw new ReplayPlaybackError(
-				`Unknown engine version: ${requestedId}`,
-				"未知的引擎版本。",
-			);
+			throw new ReplayPlaybackError(`Unknown engine version: ${requestedId}`, "未知的引擎版本。");
 		}
 		return version;
 	}
-	if (duelOptions & GOAT_END_PHASE_DISCARD_RESPONSE) return DEFAULT_GOAT_ENGINE;
+	if (duelOptions & GOAT_DAMAGE_SUBSTEPS) return DEFAULT_GOAT_ENGINE;
+	if (duelOptions & GOAT_PRESERVE_TRIGGERING_STATE) return PRESERVE_TRIGGERING_STATE_GOAT_ENGINE;
+	if (duelOptions & GOAT_END_PHASE_DISCARD_RESPONSE) return END_PHASE_DISCARD_GOAT_ENGINE;
 	if (duelOptions & GOAT_ORDER_FORCED_TRIGGERS) return FORCED_TRIGGER_ORDER_GOAT_ENGINE;
 	if (startedAtSec && startedAtSec > 0) {
 		let chosen = LEGACY_GOAT_ENGINE_VERSIONS[0]!;
@@ -158,10 +175,7 @@ const formatCoreCache = new Map<string, Promise<FormatCore>>();
 
 const GOAT_CORE_DIR = "vendor/goat-core";
 
-async function createFormatCore(
-	formatId: string,
-	engine?: GoatEngineVersion,
-): Promise<FormatCore> {
+async function createFormatCore(formatId: string, engine?: GoatEngineVersion): Promise<FormatCore> {
 	const logger = LoggerFactory.getLogger();
 	const pools = resolvePools({
 		resourcesDir: config.resources.dir,
@@ -382,11 +396,11 @@ export async function simulateReplayPlayback(
 	}
 
 	// Legacy replays use the duel start time stored by DuelRecord.toYrp.
-	const startedAtSec =
-		formatId === "goat" && yrp.header.hash > 0 ? yrp.header.hash : undefined;
-	const engine = formatId === "goat"
-		? resolveGoatEngineVersion(yrp.opt, startedAtSec, options.engine)
-		: undefined;
+	const startedAtSec = formatId === "goat" && yrp.header.hash > 0 ? yrp.header.hash : undefined;
+	const engine =
+		formatId === "goat"
+			? resolveGoatEngineVersion(yrp.opt, startedAtSec, options.engine)
+			: undefined;
 
 	const { wrapper, preloadScriptPaths } = await getFormatCore(formatId, engine);
 	const duel = wrapper.createDuelV2(yrp.header.seedSequence);
@@ -409,7 +423,11 @@ export async function simulateReplayPlayback(
 		}
 		loadDeck(duel, yrp.hostDeck, 0);
 		loadDeck(duel, yrp.clientDeck, 1);
-		const duelOptions = yrp.opt | (engine?.ruleOptions ?? 0);
+		// These engines share a WASM. The selected version controls these rule bits.
+		const recordedOptions = engine
+			? yrp.opt & ~(GOAT_PRESERVE_TRIGGERING_STATE | GOAT_DAMAGE_SUBSTEPS)
+			: yrp.opt;
+		const duelOptions = recordedOptions | (engine?.ruleOptions ?? 0);
 		duel.startDuel(duelOptions);
 
 		const { messages, truncated: ranOutOfResponses } = driveDuel(duel, yrp.responses);

@@ -1,8 +1,10 @@
 import { HostInfo } from "ygopro-msg-encode";
 import { OcgcoreDuelOptionFlag } from "koishipro-core.js";
 import {
+	GOAT_DAMAGE_SUBSTEPS,
 	GOAT_END_PHASE_DISCARD_RESPONSE,
 	GOAT_ORDER_FORCED_TRIGGERS,
+	GOAT_PRESERVE_TRIGGERING_STATE,
 } from "../../shared/room/domain/GoatDuelOptions";
 import type { NostalgiaFormatId } from "../room/domain/NostalgiaFormat";
 
@@ -35,7 +37,9 @@ export function calculateDuelOptions(hostinfo: HostInfo, formatId?: NostalgiaFor
 			DESTROY_ZERO_ATK_TIE |
 			CHANGE_STOLEN_SUMMON_POSITION |
 			GOAT_ORDER_FORCED_TRIGGERS |
-			GOAT_END_PHASE_DISCARD_RESPONSE;
+			GOAT_END_PHASE_DISCARD_RESPONSE |
+			GOAT_PRESERVE_TRIGGERING_STATE |
+			GOAT_DAMAGE_SUBSTEPS;
 	}
 
 	return opt;
